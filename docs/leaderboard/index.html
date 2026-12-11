@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset='utf-8'><title>ForgeBench leaderboard</title></head><body><h1>ForgeBench leaderboard</h1><p>Public reasoning/coding benchmark. gain_candidate means a dev-slice gain past the corrected alpha; adoption additionally needs the async full public suites.</p><h2>Gain candidates (real backends)</h2>
 <table>
 <tr><th>candidate</th><th>verdict</th><th>division</th><th>delta_pp</th><th>mcnemar_p</th><th>alpha</th><th>wall_ms</th><th>tier</th></tr>
+<tr><td>H-qwen15-gsm</td><td>gain_candidate</td><td>single-shot</td><td>30.0</td><td>0.01171875</td><td>0.05</td><td>31849.3</td><td>http</td></tr>
 </table><h2>All real-backend results</h2>
 <table>
 <tr><th>candidate</th><th>verdict</th><th>division</th><th>delta_pp</th><th>mcnemar_p</th><th>alpha</th><th>wall_ms</th><th>tier</th></tr>
@@ -16,6 +17,10 @@
 <tr><td>E2-ft-exemplars</td><td>SCREEN_INCOMPLETE</td><td>single-shot</td><td>-10.0</td><td>0.548828125</td><td>0.016666666666666666</td><td>11059.0</td><td>http</td></tr>
 <tr><td>F-majority4</td><td>no_gain</td><td>sampled-majority</td><td>-3.333</td><td>1.0</td><td>0.05</td><td>42450.6</td><td>http</td></tr>
 <tr><td>G-ft-ep1-singleshot</td><td>SCREEN_INCOMPLETE</td><td>single-shot</td><td>-10.0</td><td>0.5078125</td><td>0.05</td><td>8233.2</td><td>http</td></tr>
+<tr><td>H-qwen15-gsm-test</td><td>no_gain</td><td>single-shot</td><td>16.667</td><td>0.1796875</td><td>0.05</td><td>50675.5</td><td>http</td></tr>
+<tr><td>H-qwen15-gsm</td><td>gain_candidate</td><td>single-shot</td><td>30.0</td><td>0.01171875</td><td>0.05</td><td>31849.3</td><td>http</td></tr>
+<tr><td>I-coder15-mbpp</td><td>no_gain</td><td>single-shot</td><td>6.667</td><td>1.0</td><td>0.05</td><td>12794.9</td><td>http</td></tr>
+<tr><td>J-coder15-repair1</td><td>no_gain</td><td>tool-assisted</td><td>13.333</td><td>0.5</td><td>0.05</td><td>21476.4</td><td>http</td></tr>
 </table><h2>Pipeline tests (fake backend, never gains)</h2>
 <table>
 <tr><th>candidate</th><th>verdict</th><th>division</th><th>delta_pp</th><th>mcnemar_p</th><th>alpha</th><th>wall_ms</th><th>tier</th></tr>

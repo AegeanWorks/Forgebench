@@ -1,0 +1,212 @@
+{
+ "alpha": 0.05,
+ "backend_model": "qwen2.5-coder-1.5b",
+ "budget_s": 55.0,
+ "candidate": "I-coder15-mbpp",
+ "class_key": "qwen2.5-coder-1.5b-instruct-q4_k_m:none:parent-swap",
+ "deterministic": true,
+ "division": "single-shot",
+ "items_done": 15,
+ "items_total": 15,
+ "kind": "none",
+ "majority_k": 1,
+ "median_item_ms": 867.9,
+ "outcomes": {
+  "mbpp-0": false,
+  "mbpp-1": true,
+  "mbpp-10": false,
+  "mbpp-11": false,
+  "mbpp-12": true,
+  "mbpp-13": false,
+  "mbpp-14": false,
+  "mbpp-2": false,
+  "mbpp-3": true,
+  "mbpp-4": false,
+  "mbpp-5": false,
+  "mbpp-6": true,
+  "mbpp-7": false,
+  "mbpp-8": true,
+  "mbpp-9": false
+ },
+ "reason": "",
+ "rows": [
+  {
+   "family": "mbpp",
+   "id": "mbpp-0",
+   "ms": 995.7,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-1",
+   "ms": 867.9,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-2",
+   "ms": 1071.2,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-3",
+   "ms": 780.2,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-4",
+   "ms": 845.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-5",
+   "ms": 834.3,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-6",
+   "ms": 475.2,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-7",
+   "ms": 666.3,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-8",
+   "ms": 690.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-9",
+   "ms": 1054.8,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-10",
+   "ms": 1015.9,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-11",
+   "ms": 815.7,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-12",
+   "ms": 916.4,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-13",
+   "ms": 873.6,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-14",
+   "ms": 879.9,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  }
+ ],
+ "schema": 1,
+ "slice_hash": "be66b236a071b96b",
+ "slice_meta": {
+  "bakeoff": true,
+  "slice": "slices/mbpp-test-15.jsonl",
+  "slice_hash": "be66b236a071b96b"
+ },
+ "spec": {
+  "adapter_path": "",
+  "allow_closed": "",
+  "channel": "",
+  "dose": 1.0,
+  "kind": "none",
+  "meta": {
+   "method": "parent-swap"
+  },
+  "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+  "name": "I-coder15-mbpp",
+  "quant": "Q8_0",
+  "rows": [],
+  "tensor": ""
+ },
+ "spec_hash": "bb99206c273bcfbf",
+ "stats": {
+  "baseline_passed": 4,
+  "baseline_wilson95": [
+   0.109,
+   0.5195
+  ],
+  "candidate_passed": 5,
+  "candidate_wilson95": [
+   0.1518,
+   0.5829
+  ],
+  "delta_pp": 6.667,
+  "gains": 1,
+  "losses": 0,
+  "mcnemar_p": 1.0,
+  "n_paired": 15
+ },
+ "verdict": "no_gain",
+ "verification_tier": "http",
+ "wall_ms": 12794.9
+}

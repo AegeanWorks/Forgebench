@@ -11,6 +11,8 @@ in tools/context, the model is judged on reasoning and code that works.
 | GSM8K (openai/gsm8k, main) | MIT | 7,473 train / 1,319 test | train first 120 (`slices/gsm8k-train-120.jsonl`) | `66400796680262e7` | dev/search surface (math reasoning, trace + FINAL marker) |
 | MBPP (google-research-datasets/mbpp, full) | CC-BY-4.0 | 974 | train first 60 | `aeef0a3bbfbba8d2` | screen-tier coding (executed tests; entry-point hint appended) |
 | HumanEval (openai/openai_humaneval) | MIT | 164 test | test first 20 | `a738ab2fb4487bab` | confirmation only (no train split; search use burns items) |
+| GSM8K dev30 held-out (train 600-630) | MIT | — | `3f2c01ae64af71aa` | dev selection slice for scale wave |
+| MBPP test first 15 | CC-BY-4.0 | — | `be66b236a071b96b` | coding dev comparison slice (entry hint appended) |
 
 Re-pin reproducibly: `python -m forgebench fetch --dataset <k> --split <s> --count <n> --out <path>`
 (writes `<path>.manifest.json` with the same hash). Fetched slice files

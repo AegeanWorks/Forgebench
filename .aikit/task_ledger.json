@@ -1,20 +1,14 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 4,
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "First realistic shot at a confirmed public gain; TC self-play already produced dev gains internally, now judged only on public GSM/MBPP dev+test slices in <=60s.",
-      "mitigation": "Phase 0 on 3B lane: re-qualify (null/negative/headroom/determinism) before candidates; slice sized by measured 3B tok/s to fit 60s; no dev winner = no test spend, recorded no-lever at 3B if so",
-      "risks": "contract: TC expert eval import into ForgeBench result schema (tier tc, outcomes only); dependency: TC binary + SmolLM3-3B weights download, ROCm in WSL; concurrency: single GPU lane, no parallel servers; state: ledger alpha continues, test slice one-shot per candidate",
-      "why": "0.5B wave falsified LoRA/exemplars/majority/CALC classes on held-out dev30 (best candidate -1 item vs base). 3B capacity is the recorded next hypothesis; TC experts hot-swap on ROCm RX9060XT which the host has."
-    },
-    "last_phase": "phase 2",
-    "lease_until": 1796990193.37148,
+    "last_phase": "phase 4",
+    "lease_until": 1796995972.63864,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-3bwav",
-    "updated_at": 1796982993.37148,
+    "updated_at": 1796988772.63864,
     "workspaces": [
       {
         "name": "forgebench",
@@ -309,6 +303,41 @@
       "task_id": "forgebench-3bwav",
       "timestamp": 1796982993.37148,
       "timestamp_str": "2026-12-11 12:56:33",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[2/3] 3B-scale wave pivoted to fastest local candidates: qwen2.5-1.5b GSM dev30, coder-1.5b MBPP15 singleshot+repair1 vs 0.5B baselines (TC ROCm experts remain queued if parent-swap shows headroom)",
+      "files_affected": [],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-3bwav",
+      "timestamp": 1796988587.52773,
+      "timestamp_str": "2026-12-11 14:29:47",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "checklists": "passed",
+      "description": "[3/3] Scale wave complete: H +30pp dev (gain_candidate) and +16.7pp test direction (p=0.18 n=30, no adoption claim); I/J coder positive underpowered; full-test adoption run queued",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-3bwav",
+      "timestamp": 1796988772.63864,
+      "timestamp_str": "2026-12-11 14:32:52",
       "workspaces": [
         {
           "name": "forgebench",
