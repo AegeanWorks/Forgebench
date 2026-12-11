@@ -3,12 +3,12 @@
     "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1796985955.63102,
+    "lease_until": 1796986005.90332,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-v1",
-    "updated_at": 1796978755.63102,
+    "updated_at": 1796978805.90332,
     "workspaces": [
       {
         "name": "forgebench",
@@ -168,6 +168,24 @@
       "task_id": "forgebench-v1",
       "timestamp": 1796978755.63102,
       "timestamp_str": "2026-12-11 11:45:55",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "checklists": "passed",
+      "description": "[5/5] Phase 4 pass after media-banner map refresh",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-v1",
+      "timestamp": 1796978805.90332,
+      "timestamp_str": "2026-12-11 11:46:45",
       "workspaces": [
         {
           "name": "forgebench",
