@@ -1,20 +1,14 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 4,
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "First coding-division gain candidate with execution grading; repair-loop effect isolated vs singleshot.",
-      "mitigation": "Predeclared candidates and slice; probe-error isolation; no winner = no HumanEval spend, recorded no-lever",
-      "risks": "contract: none; dependency: local coder GGUFs present; concurrency: single Vulkan lane sequential phases; state: ledger alpha continues, HumanEval confirmation one-shot for dev winner only",
-      "why": "Coder+repair direction was +13.3pp 0 losses at n=15 (underpowered); n=60 powers the repair hypothesis on a public coding slice inside the 60s loop (Vulkan coder ~0.85s/item singleshot)."
-    },
-    "last_phase": "phase 2",
-    "lease_until": 1797005067.68756,
+    "last_phase": "phase 4",
+    "lease_until": 1797006932.333,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-mbpp60",
-    "updated_at": 1796997867.68756,
+    "updated_at": 1796999732.333,
     "workspaces": [
       {
         "name": "forgebench",
@@ -23,42 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[2/5] Phase 4 gates pass after aikit fix (map regenerated)",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796977606.75635,
-      "timestamp_str": "2026-12-11 11:26:46",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[2/5] Phase 4 re-pass after map regen for README drift",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796977658.09074,
-      "timestamp_str": "2026-12-11 11:27:38",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
     {
       "agent": "opencode:pm",
       "description": "[3/5] Public slices pinned (GSM8K/MBPP/HumanEval hashes), P0 qualification, grader fixes: last-number fallback, CALC SyntaxError, BOM tolerance, rows pagination",
@@ -392,6 +350,41 @@
       "task_id": "forgebench-mbpp60",
       "timestamp": 1796997867.68756,
       "timestamp_str": "2026-12-11 17:04:27",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[2/3] MBPP60 wave executing: slice pinned 3a1be40225b77b6b, 0.5B baselines (MBPP60+HumanEval20) then coder singleshot/repair1 bake-off",
+      "files_affected": [],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-mbpp60",
+      "timestamp": 1796999068.93872,
+      "timestamp_str": "2026-12-11 17:24:28",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "checklists": "passed",
+      "description": "[3/3] MBPP60 complete: L2 coder+repair1 gain_candidate async (+15pp p=0.0225 full60); K2 singleshot no_gain; HumanEval20 ceiling diagnostic-only",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-mbpp60",
+      "timestamp": 1796999732.333,
+      "timestamp_str": "2026-12-11 17:35:32",
       "workspaces": [
         {
           "name": "forgebench",

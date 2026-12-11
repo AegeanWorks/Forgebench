@@ -1,0 +1,274 @@
+{
+ "alpha": 0.05,
+ "backend_model": "qwen2.5-coder-1.5b",
+ "budget_s": 55.0,
+ "candidate": "L-coder15-repair1-mbpp60",
+ "class_key": "qwen2.5-coder-1.5b-instruct-q4_k_m:none:parent-swap-repair",
+ "deterministic": true,
+ "division": "tool-assisted",
+ "items_done": 21,
+ "items_total": 60,
+ "kind": "none",
+ "majority_k": 1,
+ "median_item_ms": 2909.0,
+ "outcomes": {
+  "mbpp-0": false,
+  "mbpp-1": true,
+  "mbpp-10": false,
+  "mbpp-11": false,
+  "mbpp-12": true,
+  "mbpp-13": true,
+  "mbpp-14": false,
+  "mbpp-15": false,
+  "mbpp-16": true,
+  "mbpp-17": true,
+  "mbpp-18": false,
+  "mbpp-19": true,
+  "mbpp-2": false,
+  "mbpp-20": false,
+  "mbpp-3": true,
+  "mbpp-4": false,
+  "mbpp-5": false,
+  "mbpp-6": true,
+  "mbpp-7": false,
+  "mbpp-8": true,
+  "mbpp-9": false
+ },
+ "probe_errors": 1,
+ "reason": "DeadlineExceeded: watchdog",
+ "rows": [
+  {
+   "family": "mbpp",
+   "id": "mbpp-0",
+   "ms": 2401.1,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-1",
+   "ms": 1424.6,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-2",
+   "ms": 4074.5,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-3",
+   "ms": 980.5,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-4",
+   "ms": 3161.8,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-5",
+   "ms": 3253.0,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-6",
+   "ms": 856.2,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-7",
+   "ms": 2714.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-8",
+   "ms": 1075.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-9",
+   "ms": 5016.3,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-10",
+   "ms": 2983.1,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-11",
+   "ms": 3024.3,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-12",
+   "ms": 1667.4,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-13",
+   "ms": 2909.0,
+   "passed": true,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-14",
+   "ms": 2955.3,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-15",
+   "ms": 4569.3,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-16",
+   "ms": 2682.7,
+   "passed": true,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-17",
+   "ms": 2049.0,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-18",
+   "ms": 3476.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-19",
+   "ms": 2928.4,
+   "passed": true,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "error": "http backend failed: timed out",
+   "family": "mbpp",
+   "id": "mbpp-20",
+   "ms": 1008.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  }
+ ],
+ "schema": 1,
+ "slice_hash": "3a1be40225b77b6b",
+ "slice_meta": {
+  "bakeoff": true,
+  "slice": "slices/mbpp-test-60.jsonl",
+  "slice_hash": "3a1be40225b77b6b"
+ },
+ "spec": {
+  "adapter_path": "",
+  "allow_closed": "",
+  "channel": "",
+  "dose": 1.0,
+  "kind": "none",
+  "meta": {
+   "method": "parent-swap-repair"
+  },
+  "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+  "name": "L-coder15-repair1-mbpp60",
+  "quant": "Q8_0",
+  "rows": [],
+  "tensor": ""
+ },
+ "spec_hash": "00ca68727b27674d",
+ "stats": {
+  "baseline_passed": 4,
+  "baseline_wilson95": [
+   0.0767,
+   0.4
+  ],
+  "candidate_passed": 9,
+  "candidate_wilson95": [
+   0.2447,
+   0.6345
+  ],
+  "delta_pp": 23.81,
+  "gains": 5,
+  "losses": 0,
+  "mcnemar_p": 0.0625,
+  "n_paired": 21
+ },
+ "verdict": "SCREEN_INCOMPLETE",
+ "verification_tier": "http",
+ "wall_ms": 55221.4
+}

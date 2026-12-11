@@ -1,0 +1,663 @@
+{
+ "alpha": 0.025,
+ "backend_model": "qwen2.5-coder-1.5b",
+ "budget_s": 600.0,
+ "candidate": "L2-coder15-repair1-mbpp60-full",
+ "class_key": "qwen2.5-coder-1.5b-instruct-q4_k_m:none:parent-swap-repair",
+ "deterministic": true,
+ "division": "tool-assisted",
+ "items_done": 60,
+ "items_total": 60,
+ "kind": "none",
+ "majority_k": 1,
+ "median_item_ms": 2863.5,
+ "outcomes": {
+  "mbpp-0": false,
+  "mbpp-1": true,
+  "mbpp-10": false,
+  "mbpp-11": false,
+  "mbpp-12": true,
+  "mbpp-13": true,
+  "mbpp-14": false,
+  "mbpp-15": false,
+  "mbpp-16": true,
+  "mbpp-17": true,
+  "mbpp-18": false,
+  "mbpp-19": true,
+  "mbpp-2": false,
+  "mbpp-20": false,
+  "mbpp-21": false,
+  "mbpp-22": false,
+  "mbpp-23": false,
+  "mbpp-24": false,
+  "mbpp-25": false,
+  "mbpp-26": true,
+  "mbpp-27": false,
+  "mbpp-28": false,
+  "mbpp-29": true,
+  "mbpp-3": true,
+  "mbpp-30": true,
+  "mbpp-31": false,
+  "mbpp-32": false,
+  "mbpp-33": false,
+  "mbpp-34": false,
+  "mbpp-35": true,
+  "mbpp-36": false,
+  "mbpp-37": false,
+  "mbpp-38": true,
+  "mbpp-39": false,
+  "mbpp-4": false,
+  "mbpp-40": false,
+  "mbpp-41": true,
+  "mbpp-42": false,
+  "mbpp-43": false,
+  "mbpp-44": false,
+  "mbpp-45": false,
+  "mbpp-46": false,
+  "mbpp-47": true,
+  "mbpp-48": true,
+  "mbpp-49": false,
+  "mbpp-5": false,
+  "mbpp-50": false,
+  "mbpp-51": true,
+  "mbpp-52": true,
+  "mbpp-53": true,
+  "mbpp-54": false,
+  "mbpp-55": true,
+  "mbpp-56": false,
+  "mbpp-57": true,
+  "mbpp-58": false,
+  "mbpp-59": false,
+  "mbpp-6": true,
+  "mbpp-7": false,
+  "mbpp-8": true,
+  "mbpp-9": false
+ },
+ "probe_errors": 0,
+ "reason": "",
+ "rows": [
+  {
+   "family": "mbpp",
+   "id": "mbpp-0",
+   "ms": 3604.9,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-1",
+   "ms": 2521.3,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-2",
+   "ms": 4614.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-3",
+   "ms": 1323.6,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-4",
+   "ms": 3010.6,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-5",
+   "ms": 3113.4,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-6",
+   "ms": 886.8,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-7",
+   "ms": 2145.1,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-8",
+   "ms": 1137.8,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-9",
+   "ms": 4307.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-10",
+   "ms": 2908.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-11",
+   "ms": 2925.1,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-12",
+   "ms": 1840.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-13",
+   "ms": 2611.9,
+   "passed": true,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-14",
+   "ms": 2832.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-15",
+   "ms": 4801.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-16",
+   "ms": 2449.4,
+   "passed": true,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-17",
+   "ms": 2134.0,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-18",
+   "ms": 3584.4,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-19",
+   "ms": 2881.3,
+   "passed": true,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-20",
+   "ms": 4668.4,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-21",
+   "ms": 4252.8,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-22",
+   "ms": 2772.9,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-23",
+   "ms": 2839.3,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-24",
+   "ms": 2703.1,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-25",
+   "ms": 3505.6,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-26",
+   "ms": 1019.5,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-27",
+   "ms": 3362.4,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-28",
+   "ms": 3514.8,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-29",
+   "ms": 1186.7,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-30",
+   "ms": 639.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-31",
+   "ms": 2513.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-32",
+   "ms": 3533.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-33",
+   "ms": 3993.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-34",
+   "ms": 2746.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-35",
+   "ms": 1165.3,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-36",
+   "ms": 4334.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-37",
+   "ms": 4952.1,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-38",
+   "ms": 1221.0,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-39",
+   "ms": 2845.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-40",
+   "ms": 3647.5,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-41",
+   "ms": 739.6,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-42",
+   "ms": 2808.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-43",
+   "ms": 4949.9,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-44",
+   "ms": 4194.9,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-45",
+   "ms": 3639.7,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-46",
+   "ms": 4331.8,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-47",
+   "ms": 1130.6,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-48",
+   "ms": 738.0,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-49",
+   "ms": 4202.5,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-50",
+   "ms": 3098.0,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-51",
+   "ms": 1191.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-52",
+   "ms": 1293.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-53",
+   "ms": 1014.1,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-54",
+   "ms": 3456.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-55",
+   "ms": 974.4,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-56",
+   "ms": 4254.2,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-57",
+   "ms": 1266.5,
+   "passed": true,
+   "repairs": 0,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-58",
+   "ms": 3806.6,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  },
+  {
+   "family": "mbpp",
+   "id": "mbpp-59",
+   "ms": 4365.0,
+   "passed": false,
+   "repairs": 1,
+   "samples": 1,
+   "tool_calls": 0
+  }
+ ],
+ "schema": 1,
+ "slice_hash": "3a1be40225b77b6b",
+ "slice_meta": {
+  "bakeoff": true,
+  "slice": "slices/mbpp-test-60.jsonl",
+  "slice_hash": "3a1be40225b77b6b"
+ },
+ "spec": {
+  "adapter_path": "",
+  "allow_closed": "",
+  "channel": "",
+  "dose": 1.0,
+  "kind": "none",
+  "meta": {
+   "method": "parent-swap-repair"
+  },
+  "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+  "name": "L2-coder15-repair1-mbpp60-full",
+  "quant": "Q8_0",
+  "rows": [],
+  "tensor": ""
+ },
+ "spec_hash": "841b7611013f4d2e",
+ "stats": {
+  "baseline_passed": 13,
+  "baseline_wilson95": [
+   0.1312,
+   0.3362
+  ],
+  "candidate_passed": 22,
+  "candidate_wilson95": [
+   0.2562,
+   0.4932
+  ],
+  "delta_pp": 15.0,
+  "gains": 11,
+  "losses": 2,
+  "mcnemar_p": 0.0224609375,
+  "n_paired": 60
+ },
+ "verdict": "gain_candidate",
+ "verification_tier": "http",
+ "wall_ms": 168527.0
+}

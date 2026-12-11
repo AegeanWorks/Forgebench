@@ -14,6 +14,7 @@ in tools/context, the model is judged on reasoning and code that works.
 | GSM8K dev30 held-out (train 600-630) | MIT | — | `3f2c01ae64af71aa` | dev selection slice for scale wave |
 | GSM8K test full (1,319) | MIT | 1,319 | `b87274226be63c1a` | async adoption: base 323/1319 (24.5%) -> 1.5B candidate 699/1319 (53.0%), +28.5pp, McNemar p=1.3e-72 |
 | MBPP test first 15 | CC-BY-4.0 | — | `be66b236a071b96b` | coding dev comparison slice (entry hint appended) |
+| MBPP test first 60 | CC-BY-4.0 | — | `3a1be40225b77b6b` | async: base05 13/60; coder+repair1 22/60 (+15pp, p=0.022) |
 
 Re-pin reproducibly: `python -m forgebench fetch --dataset <k> --split <s> --count <n> --out <path>`
 (writes `<path>.manifest.json` with the same hash). Fetched slice files
