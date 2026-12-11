@@ -12,6 +12,7 @@ in tools/context, the model is judged on reasoning and code that works.
 | MBPP (google-research-datasets/mbpp, full) | CC-BY-4.0 | 974 | train first 60 | `aeef0a3bbfbba8d2` | screen-tier coding (executed tests; entry-point hint appended) |
 | HumanEval (openai/openai_humaneval) | MIT | 164 test | test first 20 | `a738ab2fb4487bab` | confirmation only (no train split; search use burns items) |
 | GSM8K dev30 held-out (train 600-630) | MIT | — | `3f2c01ae64af71aa` | dev selection slice for scale wave |
+| GSM8K test full (1,319) | MIT | 1,319 | `b87274226be63c1a` | async adoption: base 323/1319 (24.5%) -> 1.5B candidate 699/1319 (53.0%), +28.5pp, McNemar p=1.3e-72 |
 | MBPP test first 15 | CC-BY-4.0 | — | `be66b236a071b96b` | coding dev comparison slice (entry hint appended) |
 
 Re-pin reproducibly: `python -m forgebench fetch --dataset <k> --split <s> --count <n> --out <path>`

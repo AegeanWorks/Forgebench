@@ -1,20 +1,14 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 4,
     "continuations": [],
-    "impact_assessment": {
-      "benefits": "Adoption-grade public evidence for the first confirmed gain class; MBPP60 powers the repair hypothesis.",
-      "mitigation": "Predeclared: candidate already selected on dev; full test is winner-confirmation only, result published either way",
-      "risks": "contract: none; dependency: long Vulkan server runs (~1h); concurrency: single lane only; state: ledger alpha continues, full-test run is candidate confirmation not selection",
-      "why": "H direction replicates dev+test30 (+30pp/+17pp pooled 17g/3l) but n=30 cannot carry adoption; full test settles it publicly."
-    },
-    "last_phase": "phase 2",
-    "lease_until": 1796995984.07476,
+    "last_phase": "phase 4",
+    "lease_until": 1797005062.40098,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-fullgsm",
-    "updated_at": 1796988784.07476,
+    "updated_at": 1796997862.40098,
     "workspaces": [
       {
         "name": "forgebench",
@@ -385,6 +379,24 @@
       "task_id": "forgebench-fullgsm",
       "timestamp": 1796988784.07476,
       "timestamp_str": "2026-12-11 14:33:04",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "checklists": "passed",
+      "description": "[2/2] Full GSM8K test adoption: 1.5B 699/1319 (53.0%) vs 0.5B 323/1319 (24.5%), +28.5pp p=1.3e-72 gain_candidate; probe-error isolation shipped",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-fullgsm",
+      "timestamp": 1796997862.40098,
+      "timestamp_str": "2026-12-11 17:04:22",
       "workspaces": [
         {
           "name": "forgebench",

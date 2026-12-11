@@ -65,14 +65,23 @@ def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s
                majority_k=1, temperature=0.8):
     started = time.monotonic()
     tool_calls, repairs, samples = 0, 0, 1
-    if majority_k and majority_k > 1:
-        text, samples = _majority_ask(
-            backend, item, deadline, per_item_timeout_s, system_extra,
-            majority_k, temperature)
-    else:
-        text, tool_calls, repairs = ask_item(
-            backend, item, tools, repair_rounds, deadline, per_item_timeout_s,
-            system_extra)
+    try:
+        if majority_k and majority_k > 1:
+            text, samples = _majority_ask(
+                backend, item, deadline, per_item_timeout_s, system_extra,
+                majority_k, temperature)
+        else:
+            text, tool_calls, repairs = ask_item(
+                backend, item, tools, repair_rounds, deadline, per_item_timeout_s,
+                system_extra)
+    except BackendError as exc:
+        # Per-item probe isolation: a timed-out/crashed generation scores
+        # as a failed probe for this item only and is reported, instead of
+        # aborting a long run and losing every completed item.
+        ms = round((time.monotonic() - started) * 1000.0, 1)
+        return {"id": item["id"], "passed": False, "family": item.get("family", "?"),
+                "ms": ms, "tool_calls": tool_calls, "repairs": repairs,
+                "samples": samples, "error": str(exc)[:200]}
     if item.get("kind") == "code":
         passed, _err = grade_code(item, text)
     else:
@@ -163,7 +172,7 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                     verdict = "SCREEN_INCOMPLETE"
                     reason = "stage-1 floor kill (resolvable family loss)"
                     break
-    except (DeadlineExceeded, BackendError) as exc:
+    except DeadlineExceeded as exc:
         verdict = "SCREEN_INCOMPLETE"
         reason = type(exc).__name__ + ": " + str(exc)
     stats = compare_outcomes(baseline_outcomes, outcomes) if baseline_outcomes else None
@@ -185,6 +194,7 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                   verification_tier=getattr(backend, "tier", "?"),
                   backend_model=getattr(backend, "model", ""),
                   deterministic=bool(getattr(backend, "deterministic", False)),
+                  probe_errors=sum(1 for r in rows if r.get("error")),
                   outcomes=outcomes, rows=rows, slice_meta=slice_meta)
     if ledger is not None:
         slim = {k: v for k, v in result.items() if k not in ("outcomes", "rows", "spec")}
@@ -230,6 +240,8 @@ def run_baseline(backend, items, *, budget_s=600.0, per_item_timeout_s=30.0,
                          deadline, per_item_timeout_s)
         outcomes[item["id"]] = row["passed"]
         rows.append(row)
+    errors = [r["id"] for r in rows if r.get("error")]
     meta = {"median_item_ms": _median([r["ms"] for r in rows]),
-            "items_per_s": round(len(rows) / max(0.001, budget_s), 4)}
+            "items_per_s": round(len(rows) / max(0.001, budget_s), 4),
+            "probe_errors": len(errors), "probe_error_ids": errors[:50]}
     return outcomes, meta

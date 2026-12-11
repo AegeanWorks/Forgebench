@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `18`
-- **Total Classes**: `16`
+- **Total Python Modules**: `19`
+- **Total Classes**: `18`
 - **Total Top-Level Functions**: `58`
-- **Total Class Methods**: `38`
-- **Total Source Lines**: `1531`
+- **Total Class Methods**: `41`
+- **Total Source Lines**: `1587`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`18` module(s))
+- **Indexed**: python (`19` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -40,7 +40,7 @@
 ### [`forgebench/__main__.py`](forgebench/__main__.py)
 > *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger.*
 
-**Size**: `191` lines
+**Size**: `194` lines
 
 **Functions:**
 - `def make_backend(args)`
@@ -133,7 +133,7 @@
 ### [`forgebench/runner.py`](forgebench/runner.py)
 > *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
 
-**Size**: `235` lines
+**Size**: `247` lines
 
 **Classes:**
 - `class DeadlineExceeded`
@@ -281,6 +281,20 @@
 **Classes:**
 - `class MajorityTests`
   - Method `.test_majority_gain()`
+
+---
+
+### [`tests/test_probe_errors.py`](tests/test_probe_errors.py)
+> *Per-item probe-error isolation tests.*
+
+**Size**: `41` lines
+
+**Classes:**
+- `class FlakyBackend`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+- `class ProbeErrorTests`
+  - Method `.test_item_error_isolated()`
+  - Method `.test_candidate_error_isolated()`
 
 ---
 

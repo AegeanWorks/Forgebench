@@ -40,7 +40,7 @@ def cmd_baseline(args):
     items = load_items(args.slice)
     backend = make_backend(args)
     outcomes, meta = run_baseline(
-        backend, items, budget_s=args.budget_s,
+        backend, items, budget_s=args.budget_s, per_item_timeout_s=args.per_item_timeout_s,
         tools=args.tools, repair_rounds=args.repair_rounds)
     _emit({"outcomes": outcomes, "meta": meta, "slice_hash": slice_hash(items),
            "tier": backend.tier, "backend_model": backend.model}, args.out)
@@ -55,7 +55,7 @@ def cmd_run(args):
     ledger = Ledger(args.ledger) if args.ledger else None
     result = run_candidate(
         spec, backend, items, load_outcomes(args.baseline), ledger,
-        budget_s=args.budget_s, stage1_n=args.stage1_n,
+        budget_s=args.budget_s, stage1_n=args.stage1_n, per_item_timeout_s=args.per_item_timeout_s,
         tools=args.tools, repair_rounds=args.repair_rounds,
         slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice)})
     _emit(result, args.out)
@@ -84,6 +84,7 @@ def cmd_bakeoff(args):
         result = run_candidate(
             spec, backend, items, baseline, ledger,
             budget_s=args.budget_s, stage1_n=args.stage1_n,
+            per_item_timeout_s=float(entry.get("per_item_timeout_s", 20.0)),
             tools=bool(entry.get("tools", False)),
             repair_rounds=int(entry.get("repair_rounds", 0)),
             slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice),
@@ -153,12 +154,14 @@ def build_parser():
 
     p = sub.add_parser("baseline"); backend_args(p); run_args(p)
     p.add_argument("--slice", required=True); p.add_argument("--out", required=True)
-    p.add_argument("--budget-s", type=float, default=600.0); p.set_defaults(fn=cmd_baseline)
+    p.add_argument("--budget-s", type=float, default=600.0)
+    p.add_argument("--per-item-timeout-s", type=float, default=30.0); p.set_defaults(fn=cmd_baseline)
 
     p = sub.add_parser("run"); backend_args(p); run_args(p)
     p.add_argument("--slice", required=True); p.add_argument("--spec", required=True)
     p.add_argument("--baseline"); p.add_argument("--ledger"); p.add_argument("--out")
     p.add_argument("--budget-s", type=float, default=55.0)
+    p.add_argument("--per-item-timeout-s", type=float, default=20.0)
     p.add_argument("--stage1-n", type=int, default=30); p.set_defaults(fn=cmd_run)
 
     p = sub.add_parser("bakeoff"); run_args(p)
