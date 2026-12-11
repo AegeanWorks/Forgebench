@@ -1,14 +1,20 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "phase 4",
-    "lease_until": 1796990181.55774,
+    "impact_assessment": {
+      "benefits": "First realistic shot at a confirmed public gain; TC self-play already produced dev gains internally, now judged only on public GSM/MBPP dev+test slices in <=60s.",
+      "mitigation": "Phase 0 on 3B lane: re-qualify (null/negative/headroom/determinism) before candidates; slice sized by measured 3B tok/s to fit 60s; no dev winner = no test spend, recorded no-lever at 3B if so",
+      "risks": "contract: TC expert eval import into ForgeBench result schema (tier tc, outcomes only); dependency: TC binary + SmolLM3-3B weights download, ROCm in WSL; concurrency: single GPU lane, no parallel servers; state: ledger alpha continues, test slice one-shot per candidate",
+      "why": "0.5B wave falsified LoRA/exemplars/majority/CALC classes on held-out dev30 (best candidate -1 item vs base). 3B capacity is the recorded next hypothesis; TC experts hot-swap on ROCm RX9060XT which the host has."
+    },
+    "last_phase": "phase 2",
+    "lease_until": 1796990193.37148,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
-    "task_id": "forgebench-gainwave",
-    "updated_at": 1796982981.55774,
+    "task_id": "forgebench-3bwav",
+    "updated_at": 1796982993.37148,
     "workspaces": [
       {
         "name": "forgebench",
@@ -262,6 +268,47 @@
       "task_id": "forgebench-gainwave",
       "timestamp": 1796982981.55774,
       "timestamp_str": "2026-12-11 12:56:21",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'forgebench-gainwave' completed successfully.",
+      "head": "6567aa8bbf39b676ef678d38e343a8f639c01921",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "forgebench-gainwave",
+      "timestamp": 1796982992.76636,
+      "timestamp_str": "2026-12-11 12:56:32"
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[1/3] Plan: 3B gain wave - Thinking-Core ROCm experts on SmolLM3-3B (self-improve waves on procedural generators), ForgeBench public dev/test bake-off vs 3B Vulkan baseline",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "First realistic shot at a confirmed public gain; TC self-play already produced dev gains internally, now judged only on public GSM/MBPP dev+test slices in <=60s.",
+        "mitigation": "Phase 0 on 3B lane: re-qualify (null/negative/headroom/determinism) before candidates; slice sized by measured 3B tok/s to fit 60s; no dev winner = no test spend, recorded no-lever at 3B if so",
+        "risks": "contract: TC expert eval import into ForgeBench result schema (tier tc, outcomes only); dependency: TC binary + SmolLM3-3B weights download, ROCm in WSL; concurrency: single GPU lane, no parallel servers; state: ledger alpha continues, test slice one-shot per candidate",
+        "why": "0.5B wave falsified LoRA/exemplars/majority/CALC classes on held-out dev30 (best candidate -1 item vs base). 3B capacity is the recorded next hypothesis; TC experts hot-swap on ROCm RX9060XT which the host has."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "6e4f8ac37b5370a34e4426068613b21ada0a2fcdedbc45fd1fad73ccd54d8f6d",
+      "status": "in_progress",
+      "task_id": "forgebench-3bwav",
+      "timestamp": 1796982993.37148,
+      "timestamp_str": "2026-12-11 12:56:33",
       "workspaces": [
         {
           "name": "forgebench",
