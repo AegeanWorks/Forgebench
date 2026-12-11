@@ -10,7 +10,7 @@
 - **Total Classes**: `18`
 - **Total Top-Level Functions**: `58`
 - **Total Class Methods**: `41`
-- **Total Source Lines**: `1587`
+- **Total Source Lines**: `1602`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`19` module(s))
@@ -219,13 +219,13 @@
 ### [`forgebench/training.py`](forgebench/training.py)
 > *LoRA training loop for gain-wave candidates (async, offline).*
 
-**Size**: `107` lines
+**Size**: `122` lines
 
 **Functions:**
 - `def load_examples(path)`
 - `def encode_all(tokenizer, examples, max_len)`
 - `def make_batch(encoded_slice, pad_id)`
-- `def train_lora(model_path, examples_path, out_dir, *, epochs, lr, batch_size, max_len, limit, seed, log_every)`
+- `def train_lora(model_path, examples_path, out_dir, *, epochs, lr, batch_size, max_len, limit, seed, log_every, grad_accum, dtype_name, gradient_checkpointing, threads)`
 
 ---
 
