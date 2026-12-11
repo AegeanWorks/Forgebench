@@ -1,17 +1,20 @@
 {
   "active_task": {
-    "active_phase": 5,
-    "completed_at": 1796978844.28816,
-    "completed_head": "ef287e664c8599294736c85091c591ccd36b9003",
-    "completed_tree": "7296b283503ff11c2ee8d3a25a36a8070bdb8293",
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "phase 4",
-    "lease_until": 1796986005.90332,
+    "impact_assessment": {
+      "benefits": "Trained format may turn tools from -23pp into a gain; verified-trace experts address reasoning procedure directly; same 60s public loop measures it honestly incl. null outcome.",
+      "mitigation": "Data: public train splits + procedural generators only, n-gram decontamination published; low-lr unmerged adapters with predeclared doses; Gate 0-4 unchanged; no-lever outcome closes the class instead of dose-shopping",
+      "risks": "contract: none (same result schema); dependency: training stack (torch/peft or TC self-improve) is async offline only, declared at wave start; concurrency: training runs outside the bench loop, single server lane retained; state: ledger alpha continues across waves, decontamination vs test suites mandatory",
+      "why": "P0 bake-off: parent rerun no_gain (+3.3pp p=1.0, complete in 15.5s Vulkan); free-form CALC tools hurt (-23.3pp, killed 6.2s). Real weight gains need trained tool-use format and verified-trace training, not prompting."
+    },
+    "last_phase": "phase 2",
+    "lease_until": 1796986341.07972,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
-    "status": "completed",
-    "task_id": "forgebench-v1",
-    "updated_at": 1796978805.90332,
+    "status": "in_progress",
+    "task_id": "forgebench-gainwave",
+    "updated_at": 1796979141.07972,
     "workspaces": [
       {
         "name": "forgebench",
@@ -212,6 +215,30 @@
       "task_id": "forgebench-v1",
       "timestamp": 1796978844.28816,
       "timestamp_str": "2026-12-11 11:47:24"
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[1/3] Plan: gain wave - H5 repair-trace format + H2 expert training on public train splits (GSM8K train, APPS train audit), bake-off vs tool baseline",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Trained format may turn tools from -23pp into a gain; verified-trace experts address reasoning procedure directly; same 60s public loop measures it honestly incl. null outcome.",
+        "mitigation": "Data: public train splits + procedural generators only, n-gram decontamination published; low-lr unmerged adapters with predeclared doses; Gate 0-4 unchanged; no-lever outcome closes the class instead of dose-shopping",
+        "risks": "contract: none (same result schema); dependency: training stack (torch/peft or TC self-improve) is async offline only, declared at wave start; concurrency: training runs outside the bench loop, single server lane retained; state: ledger alpha continues across waves, decontamination vs test suites mandatory",
+        "why": "P0 bake-off: parent rerun no_gain (+3.3pp p=1.0, complete in 15.5s Vulkan); free-form CALC tools hurt (-23.3pp, killed 6.2s). Real weight gains need trained tool-use format and verified-trace training, not prompting."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "86e81384eaacd5501d3c85ac61d782d729ee8fe59506ec59691f270c8d345414",
+      "status": "in_progress",
+      "task_id": "forgebench-gainwave",
+      "timestamp": 1796979141.07972,
+      "timestamp_str": "2026-12-11 11:52:21",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
     }
   ],
   "version": 1
