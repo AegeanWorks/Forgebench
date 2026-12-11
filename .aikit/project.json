@@ -17,13 +17,25 @@
     "aikit-integrated",
     "source-available",
     "aegean-license",
-    "commercial-license"
+    "commercial-license",
+    "aegeanworks",
+    "software",
+    "python",
+    "llm",
+    "benchmarking",
+    "ai",
+    "testing",
+    "automation",
+    "developer-tools",
+    "machine-learning"
   ],
+  "topics_reviewed_at": "2026-12-11",
+  "topics_source": "ai",
   "ui_checked_at": "2026-12-11",
   "ui_evidence": [
-    "forgebench/__main__.py"
+    "runs/site/index.html"
   ],
-  "ui_kind": "cli",
+  "ui_kind": "library",
   "ui_required": false,
-  "ui_source": "detected"
+  "ui_source": "manual"
 }

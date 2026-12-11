@@ -1,6 +1,5 @@
 # Forgebench
 
-[![Built with AIKit](https://img.shields.io/badge/built%20with-AIKit-6f42c1)](https://github.com/AegeanWorks/AIKit)
 
 Lightning-fast public reasoning and coding benchmark for model edits: apply an edit and get a verified verdict in under 60 seconds, with tools externalising knowledge.
 
@@ -44,6 +43,12 @@ forgebench/
 ├── results/                  <- committed real-backend result JSON (leaderboard source)
 └── .aikit/                   <- this project's memory: record, ledger, decisions
 ```
+
+<!-- aegean:brand-assets:start -->
+## 🎨 Brand Assets
+
+> **AI-Generated Brand Artwork.** The banner and logo are **AI-generated brand assets**. They are illustrative and may not literally depict every feature or the full project scope.
+<!-- aegean:brand-assets:end -->
 
 ## 📜 License
 

@@ -1,0 +1,32 @@
+{
+  "assets": {
+    "logo": {
+      "commit": "",
+      "generated_at": "2026-12-11T11:19:06",
+      "path": "assets/logo.svg",
+      "review": null,
+      "status": "pending_review"
+    },
+    "social_preview": {
+      "commit": "",
+      "generated_at": "2026-12-11T11:19:06",
+      "path": "assets/social-preview.svg",
+      "review": null,
+      "status": "pending_review"
+    }
+  },
+  "has_ui": false,
+  "layout": "grid",
+  "motif": "stack",
+  "name": "forgebench",
+  "palette": [
+    "#0b0712",
+    "#2b1230",
+    "#a466f5",
+    "#f58ebb"
+  ],
+  "repo": "Forgebench",
+  "schema": 1,
+  "screenshots": [],
+  "ui_kind": "library"
+}

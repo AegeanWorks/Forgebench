@@ -3,12 +3,12 @@
     "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1796985724.19052,
+    "lease_until": 1796985955.63102,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-v1",
-    "updated_at": 1796978524.19052,
+    "updated_at": 1796978755.63102,
     "workspaces": [
       {
         "name": "forgebench",
@@ -150,6 +150,24 @@
       "task_id": "forgebench-v1",
       "timestamp": 1796978524.19052,
       "timestamp_str": "2026-12-11 11:42:04",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "checklists": "passed",
+      "description": "[5/5] Phase 4 gates pass; topics/UI-id/media recorded; ready to complete",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-v1",
+      "timestamp": 1796978755.63102,
+      "timestamp_str": "2026-12-11 11:45:55",
       "workspaces": [
         {
           "name": "forgebench",
