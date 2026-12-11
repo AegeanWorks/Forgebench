@@ -1,0 +1,196 @@
+"""Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap."""
+import time
+
+from .backend import BackendError, calc_reply
+from .grade import grade_code, grade_reasoning
+from .spec import SpecError, validate_gate0
+from .stats import compare_outcomes
+
+SYSTEM_MATH = ("Solve step by step, then end with a line 'FINAL: <answer>' "
+               "containing only the final answer.")
+SYSTEM_CODE = ("Write the Python solution. Reply with a short plan, then "
+               "the code in one python fenced block, nothing after it.")
+
+
+class DeadlineExceeded(RuntimeError):
+    pass
+
+
+def build_messages(item, tools):
+    context = item.get("context", "")
+    prompt = item.get("prompt", "")
+    if context:
+        prompt = "Context:\n" + context + "\n\n" + prompt
+    system = SYSTEM_CODE if item.get("kind") == "code" else SYSTEM_MATH
+    if tools:
+        system += (" You may ask for a calculation with a line 'CALC: <expr>' "
+                   "and you will receive 'CALC_RESULT: <value>'.")
+    return [{"role": "system", "content": system},
+            {"role": "user", "content": prompt}]
+
+
+def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s):
+    """One item, optional CALC tool rounds and code repair rounds."""
+    messages = build_messages(item, tools)
+    tool_calls = 0
+    repairs = 0
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise DeadlineExceeded("watchdog")
+        timeout_s = min(per_item_timeout_s, max(1.0, remaining))
+        text = backend.chat(messages, timeout_s=timeout_s, item=item)
+        if tools:
+            reply = calc_reply(text)
+            if reply is not None and tool_calls < 2:
+                tool_calls += 1
+                messages.append({"role": "assistant", "content": text})
+                messages.append({"role": "user", "content": reply})
+                continue
+        if item.get("kind") == "code" and repairs < repair_rounds:
+            passed, err = grade_code(item, text)
+            if not passed:
+                repairs += 1
+                messages.append({"role": "assistant", "content": text})
+                messages.append({"role": "user",
+                                 "content": "Tests failed: " + err
+                                 + "\nFix the code and reply again."})
+                continue
+        return text, tool_calls, repairs
+
+
+def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s):
+    started = time.monotonic()
+    text, tool_calls, repairs = ask_item(
+        backend, item, tools, repair_rounds, deadline, per_item_timeout_s)
+    if item.get("kind") == "code":
+        passed, _err = grade_code(item, text)
+    else:
+        passed = grade_reasoning(item, text)
+    ms = round((time.monotonic() - started) * 1000.0, 1)
+    return {"id": item["id"], "passed": bool(passed), "family": item.get("family", "?"),
+            "ms": ms, "tool_calls": tool_calls, "repairs": repairs}
+
+
+def screen_order(items):
+    """Deterministic family-interleaved order for a stratified stage 1."""
+    by_family = {}
+    for item in items:
+        by_family.setdefault(item.get("family", "?"), []).append(item)
+    ordered = []
+    while any(by_family.values()):
+        for fam in sorted(by_family):
+            if by_family[fam]:
+                ordered.append(by_family[fam].pop(0))
+    return ordered
+
+
+def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
+                  budget_s=55.0, stage1_n=30, per_item_timeout_s=20.0,
+                  tools=False, repair_rounds=0, slice_meta=None):
+    """Run one candidate end to end. Returns the result dict (also ledgered)."""
+    started = time.monotonic()
+    deadline = started + budget_s
+    slice_meta = slice_meta or {}
+    base_record = {"candidate": spec.name, "spec_hash": spec.spec_hash(),
+                   "class_key": spec.class_key(), "kind": spec.kind,
+                   "slice_hash": slice_meta.get("slice_hash", ""),
+                   "division": "tool-assisted" if (tools or repair_rounds) else "single-shot"}
+    try:
+        validate_gate0(spec)
+    except SpecError as exc:
+        result = dict(base_record, verdict="gate0_reject", reason=str(exc),
+                      wall_ms=round((time.monotonic() - started) * 1000.0, 1),
+                      verification_tier=getattr(backend, "tier", "?"))
+        if ledger is not None:
+            ledger.append(dict(result, phase="verdict"))
+        return result
+    if ledger is not None:
+        ledger.append(dict(base_record, phase="start"))
+    ordered = screen_order(items)
+    alpha = ledger.alpha_for(spec.class_key()) if ledger is not None else 0.05
+    outcomes = {}
+    rows = []
+    verdict = "complete"
+    reason = ""
+    try:
+        for idx, item in enumerate(ordered):
+            row = grade_item(backend, item, tools, repair_rounds,
+                             deadline, per_item_timeout_s)
+            outcomes[item["id"]] = row["passed"]
+            rows.append(row)
+            if idx + 1 == stage1_n and baseline_outcomes:
+                if _stage1_kill(rows, baseline_outcomes):
+                    verdict = "SCREEN_INCOMPLETE"
+                    reason = "stage-1 floor kill (resolvable family loss)"
+                    break
+    except (DeadlineExceeded, BackendError) as exc:
+        verdict = "SCREEN_INCOMPLETE"
+        reason = type(exc).__name__ + ": " + str(exc)
+    stats = compare_outcomes(baseline_outcomes, outcomes) if baseline_outcomes else None
+    if verdict == "complete" and stats is not None:
+        if stats["delta_pp"] < 0 and stats["mcnemar_p"] < alpha:
+            verdict = "reject"
+        elif stats["delta_pp"] > 0 and stats["mcnemar_p"] < alpha:
+            verdict = "gain_candidate"
+        elif stats["delta_pp"] == 0:
+            verdict = "no_gain"
+        else:
+            verdict = "no_gain"
+    wall_ms = round((time.monotonic() - started) * 1000.0, 1)
+    result = dict(base_record, schema=1, verdict=verdict, reason=reason,
+                  spec=spec.to_dict(), alpha=alpha, stats=stats,
+                  items_done=len(rows), items_total=len(items),
+                  median_item_ms=_median([r["ms"] for r in rows]),
+                  wall_ms=wall_ms, budget_s=budget_s,
+                  verification_tier=getattr(backend, "tier", "?"),
+                  backend_model=getattr(backend, "model", ""),
+                  deterministic=bool(getattr(backend, "deterministic", False)),
+                  outcomes=outcomes, rows=rows, slice_meta=slice_meta)
+    if ledger is not None:
+        slim = {k: v for k, v in result.items() if k not in ("outcomes", "rows", "spec")}
+        ledger.append(dict(slim, phase="verdict"))
+    return result
+
+
+def _stage1_kill(rows, baseline):
+    """Resolvable-loss floor: >=3 net losses in one family (ADR-126 spirit)."""
+    by_family = {}
+    for row in rows:
+        slot = by_family.setdefault(row["family"], [0, 0, 0])
+        base = baseline.get(row["id"])
+        if base is None:
+            continue
+        slot[2] += 1
+        if row["passed"] and not base:
+            slot[0] += 1
+        elif base and not row["passed"]:
+            slot[1] += 1
+    return any(losses >= 3 and losses >= gains + 3 for gains, losses, _n in by_family.values())
+
+
+def _median(values):
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return round(ordered[mid], 1)
+    return round((ordered[mid - 1] + ordered[mid]) / 2.0, 1)
+
+
+def run_baseline(backend, items, *, budget_s=600.0, per_item_timeout_s=30.0,
+                 tools=False, repair_rounds=0):
+    """Probe the parent on a slice; returns (outcomes, meta). Baseline runs
+    are one-time qualification work, outside the per-candidate 60 s clock."""
+    deadline = time.monotonic() + budget_s
+    outcomes = {}
+    rows = []
+    for item in screen_order(items):
+        row = grade_item(backend, item, tools, repair_rounds,
+                         deadline, per_item_timeout_s)
+        outcomes[item["id"]] = row["passed"]
+        rows.append(row)
+    meta = {"median_item_ms": _median([r["ms"] for r in rows]),
+            "items_per_s": round(len(rows) / max(0.001, budget_s), 4)}
+    return outcomes, meta

@@ -1,0 +1,10 @@
+{"id": "fx-math-1", "kind": "math", "family": "arith", "prompt": "What is 12 + 30?", "answer": "42", "expr": "12+30"}
+{"id": "fx-math-2", "kind": "math", "family": "arith", "prompt": "What is 7 * 6?", "answer": "42", "expr": "7*6"}
+{"id": "fx-math-3", "kind": "math", "family": "arith", "prompt": "What is 100 - 58?", "answer": "42", "expr": "100-58"}
+{"id": "fx-math-4", "kind": "math", "family": "multi", "prompt": "What is 9 * 9?", "answer": "81", "expr": "9*9"}
+{"id": "fx-math-5", "kind": "math", "family": "multi", "prompt": "What is 15 + 5?", "answer": "20", "expr": "15+5"}
+{"id": "fx-math-6", "kind": "math", "family": "multi", "prompt": "What is 3 * 3?", "answer": "9", "expr": "3*3"}
+{"id": "fx-code-1", "kind": "code", "family": "code", "prompt": "Write add(a, b) returning the sum.", "solution": "def add(a, b):\n    return a + b", "tests": ["assert add(2, 3) == 5", "assert add(-1, 1) == 0"]}
+{"id": "fx-code-2", "kind": "code", "family": "code", "prompt": "Write is_even(n) returning True if n is even.", "solution": "def is_even(n):\n    return n % 2 == 0", "tests": ["assert is_even(4) == True", "assert is_even(3) == False"]}
+{"id": "fx-code-3", "kind": "code", "family": "code", "prompt": "Write square(x) returning x squared.", "solution": "def square(x):\n    return x * x", "tests": ["assert square(5) == 25"]}
+{"id": "fx-code-4", "kind": "code", "family": "code", "prompt": "Write greet(name) returning 'hi ' + name.", "solution": "def greet(name):\n    return 'hi ' + name", "tests": ["assert greet('bo') == 'hi bo'"]}

@@ -6,11 +6,12 @@ Lightning-fast public reasoning and coding benchmark for model edits: apply an e
 
 ## ⚡ 30-Second Cold-Start Quick Reference
 
-- **Runtime Prerequisites**: <FILL: each runtime this project needs and its minimum version>
+- **Runtime Prerequisites**: Python 3.10+ (standard library only for the core). Real-model runs additionally need an OpenAI-compatible local model server (e.g. llama.cpp `llama-server`) reachable over HTTP.
 - **Canonical Regression Shield Gate**:
 ```bash
-<FILL: the command that runs the whole test suite from this project root>
+python -m unittest discover -s tests
 ```
+- **Fast loop**: `python -m forgebench run --slice <items.jsonl> --spec <spec.json> --baseline <outcomes.json> --ledger runs/ledger.jsonl --out runs/result.json` — Gate-0 validation, stage-1 screen with floor kill, then the full slice under a 55 s watchdog (60 s hard cap). `python -m forgebench qualify|baseline|bakeoff|fetch|board|ledger` are the other commands; see `docs/USAGE.md`.
 
 ### 🛠️ AIKit Commands (run from the AIKit folder)
 | Role | Command |
@@ -31,8 +32,12 @@ forgebench/
 ├── LICENSES/                 <- REUSE license texts
 ├── REUSE.toml                <- Machine-readable SPDX metadata
 ├── README.md
+├── docs/
 ├── inventory.py              <- AI-compat inventory: kind|name|locator lines (ADR-315)
 ├── demo.py                   <- AI-compat scripted drive: WORLD-DELTA lines (ADR-315)
+├── forgebench/               <- core package: spec (Gate 0), ledger+alpha, stats (McNemar/Wilson), grading+tools, slices, backends, staged runner, qualification, leaderboard
+├── tests/                    <- unittest suite incl. pipeline fixtures (fake tier, never a claim)
+├── docs/USAGE.md             <- commands, slices, divisions, verdict vocabulary
 └── .aikit/                   <- this project's memory: record, ledger, decisions
 ```
 

@@ -1,0 +1,243 @@
+# Codebase Map & Symbol Catalog 🗺️
+
+> **AUTO-GENERATED & VERIFIED BY `aikit update-kb`**
+> This document catalogues source modules, types, and exported functions. See Map Coverage for any stack it does not index.
+
+---
+
+## 📊 Codebase Metrics
+- **Total Python Modules**: `14`
+- **Total Classes**: `14`
+- **Total Top-Level Functions**: `45`
+- **Total Class Methods**: `33`
+- **Total Source Lines**: `1180`
+
+## 🧭 Map Coverage
+- **Indexed**: python (`14` module(s))
+- **Not indexed by this map**: none (all source languages are indexed)
+
+---
+
+## 📦 Modules & Exported Symbols
+
+### [`demo.py`](demo.py)
+> *Headless scripted drive: prints WORLD-DELTA lines, no input, exits 0.*
+
+**Size**: `22` lines
+
+**Functions:**
+- `def _parse_seed(argv)`
+
+---
+
+### [`forgebench/__init__.py`](forgebench/__init__.py)
+> *ForgeBench: fast public reasoning/coding benchmark for model edits.*
+
+**Size**: `2` lines
+
+---
+
+### [`forgebench/__main__.py`](forgebench/__main__.py)
+> *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger.*
+
+**Size**: `185` lines
+
+**Functions:**
+- `def make_backend(args)`
+- `def load_outcomes(path)`
+- `def cmd_qualify(args)`
+- `def cmd_baseline(args)`
+- `def cmd_run(args)`
+- `def cmd_bakeoff(args)`
+- `def cmd_fetch(args)`
+- `def cmd_board(args)`
+- `def cmd_ledger(args)`
+- `def _emit(payload, out)`
+- `def build_parser()`
+- `def main(argv)`
+
+---
+
+### [`forgebench/backend.py`](forgebench/backend.py)
+> *Model backends: scripted fakes for pipeline tests, HTTP for real models.*
+
+**Size**: `106` lines
+
+**Classes:**
+- `class BackendError`
+- `class FakeBackend` - *Deterministic scripted backend. Tier is always 'fake' (never a claim).*
+  - Method `.__init__(mode, model)`
+  - Method `.chat(messages, max_tokens, timeout_s, item)`
+  - Method `.tool_use_mode()`
+- `class HttpBackend` - *OpenAI-compatible chat endpoint (e.g. a local llama.cpp server).*
+  - Method `.__init__(base_url, model)`
+  - Method `.chat(messages, max_tokens, timeout_s, item)`
+
+**Functions:**
+- `def calc_reply(text)` - *If text asks for CALC, return the tool reply text, else None.*
+
+---
+
+### [`forgebench/board.py`](forgebench/board.py)
+> *Static leaderboard generator: results JSON in, HTML+JSON site out.*
+
+**Size**: `57` lines
+
+**Functions:**
+- `def _esc(value)`
+- `def build_board(result_paths, out_dir)`
+
+---
+
+### [`forgebench/grade.py`](forgebench/grade.py)
+> *Grading: trace-required reasoning answers + executed code tests.*
+
+**Size**: `102` lines
+
+**Functions:**
+- `def extract_final(text)`
+- `def has_trace(text)`
+- `def grade_reasoning(item, text)` - *Pass iff a trace exists and the final marker matches the answer.*
+- `def safe_calc(expr)` - *Evaluate an arithmetic expression with a strict AST whitelist.*
+- `def extract_code(text)`
+- `def grade_code(item, text, timeout_s)` - *Execute the model's code plus the item tests in a timed subprocess.*
+
+---
+
+### [`forgebench/ledger.py`](forgebench/ledger.py)
+> *Append-only attempt ledger and global alpha budget (R2).*
+
+**Size**: `34` lines
+
+**Classes:**
+- `class Ledger`
+  - Method `.__init__(path)`
+  - Method `.append(record)`
+  - Method `.records()`
+  - Method `.attempts_for(class_key)` - *K for the alpha budget: every recorded verdict on parent+class.*
+  - Method `.alpha_for(class_key)`
+
+---
+
+### [`forgebench/qualify.py`](forgebench/qualify.py)
+> *Instrument qualification (Gate 1): audits + determinism repeat check.*
+
+**Size**: `34` lines
+
+**Functions:**
+- `def qualify_slice(items, backend, baseline_outcomes, repeat_n)`
+
+---
+
+### [`forgebench/runner.py`](forgebench/runner.py)
+> *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
+
+**Size**: `196` lines
+
+**Classes:**
+- `class DeadlineExceeded`
+
+**Functions:**
+- `def build_messages(item, tools)`
+- `def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s)` - *One item, optional CALC tool rounds and code repair rounds.*
+- `def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s)`
+- `def screen_order(items)` - *Deterministic family-interleaved order for a stratified stage 1.*
+- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
+- `def _stage1_kill(rows, baseline)` - *Resolvable-loss floor: >=3 net losses in one family (ADR-126 spirit).*
+- `def _median(values)`
+- `def run_baseline(backend, items, *, budget_s, per_item_timeout_s, tools, repair_rounds)` - *Probe the parent on a slice; returns (outcomes, meta). Baseline runs*
+
+---
+
+### [`forgebench/slice.py`](forgebench/slice.py)
+> *Public slice loading, pinning, audits, and fetching (stdlib only).*
+
+**Size**: `114` lines
+
+**Functions:**
+- `def load_items(path)`
+- `def slice_hash(items)`
+- `def distinctness(items)` - *Prompt-distinctness audit (Anvil repeat guard).*
+- `def headroom_audit(items, outcomes)` - *Per-family baseline pass rates; ~0%/~100% blocks are diagnostic.*
+- `def _rows_url(dataset, config, split, offset, length)`
+- `def fetch_rows(dataset_key, split, count, timeout_s)` - *Fetch pinned public rows from the HF datasets server; fail closed.*
+- `def normalize(dataset_key, rows)`
+- `def fetch_slice(dataset_key, split, count, out_path, timeout_s)`
+
+---
+
+### [`forgebench/spec.py`](forgebench/spec.py)
+> *Gate 0: edit-spec legality, closed-class registry, dose discipline.*
+
+**Size**: `112` lines
+
+**Classes:**
+- `class SpecError`
+- `class EditSpec`
+  - Method `.from_dict(data)`
+  - Method `.to_dict()`
+  - Method `.spec_hash()`
+  - Method `.class_key()`
+  - Method `.closed_key()`
+
+**Functions:**
+- `def channel_for(tensor)`
+- `def validate_gate0(spec)` - *Raise SpecError on any Gate-0 violation; return the spec if clean.*
+
+---
+
+### [`forgebench/stats.py`](forgebench/stats.py)
+> *Paired statistics: exact McNemar and Wilson intervals (stdlib only).*
+
+**Size**: `44` lines
+
+**Functions:**
+- `def mcnemar_exact(gains, losses)` - *Two-sided exact McNemar p-value from discordant pair counts.*
+- `def wilson_interval(passed, total, z)` - *95% Wilson score interval for a pass rate.*
+- `def compare_outcomes(baseline, candidate)` - *Paired comparison of {item_id: passed} dicts. Returns a stats dict.*
+
+---
+
+### [`inventory.py`](inventory.py)
+> *Project-owned UI inventory: one `kind|name|locator` line per control.*
+
+**Size**: `6` lines
+
+---
+
+### [`tests/test_forgebench.py`](tests/test_forgebench.py)
+> *ForgeBench v1 tests: pipeline, gates, stats, grading, tools, board.*
+
+**Size**: `166` lines
+
+**Classes:**
+- `class StatsTests`
+  - Method `.test_mcnemar_known()`
+  - Method `.test_compare()`
+- `class Gate0Tests`
+  - Method `.test_q8_dose_power_of_two()`
+  - Method `.test_channel_mismatch()`
+  - Method `.test_closed_class_refused()`
+  - Method `.test_closed_class_with_hypothesis_ok()`
+- `class GradeTests`
+  - Method `.test_reasoning_trace_required()`
+  - Method `.test_safe_calc()`
+  - Method `.test_code_exec()`
+- `class LedgerTests`
+  - Method `.test_alpha_budget()`
+- `class SliceTests`
+  - Method `.test_fixture_hash_and_distinct()`
+- `class RunnerTests`
+  - Method `.setUp()`
+  - Method `.test_gain_candidate_vs_wrong_baseline()`
+  - Method `.test_stage1_kill_wrong_candidate()`
+  - Method `.test_deadline_incomplete()`
+  - Method `.test_gate0_reject_no_calls()`
+  - Method `.test_tool_loop_calc()`
+- `class BoardTests`
+  - Method `.test_fake_excluded_from_gains()`
+
+**Functions:**
+- `def spec(**kw)`
+
+---
