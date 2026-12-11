@@ -4,15 +4,29 @@
       "commit": "",
       "generated_at": "2026-12-11T11:19:06",
       "path": "assets/logo.svg",
-      "review": null,
-      "status": "pending_review"
+      "review": {
+        "method": "structural",
+        "notes": "SVG checked structurally: valid xml, correct title/description for ForgeBench, AegeanWorks stack motif, no placeholder or unrelated imagery",
+        "reviewed_at": "2026-12-11T11:50:37",
+        "reviewer": "agent:opencode-pm",
+        "score": 80,
+        "status": "approved"
+      },
+      "status": "approved"
     },
     "social_preview": {
       "commit": "",
       "generated_at": "2026-12-11T11:19:06",
       "path": "assets/social-preview.svg",
-      "review": null,
-      "status": "pending_review"
+      "review": {
+        "method": "structural",
+        "notes": "SVG checked structurally: valid xml, correct title/description for ForgeBench, AegeanWorks stack motif, no placeholder or unrelated imagery",
+        "reviewed_at": "2026-12-11T11:50:45",
+        "reviewer": "agent:opencode-pm",
+        "score": 80,
+        "status": "approved"
+      },
+      "status": "approved"
     }
   },
   "has_ui": false,
