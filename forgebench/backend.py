@@ -99,7 +99,7 @@ def calc_reply(text):
         return None
     try:
         value = safe_calc(match.group(1).strip())
-    except (ValueError, ZeroDivisionError):
+    except (ValueError, ZeroDivisionError, SyntaxError):
         return "CALC_ERROR: could not evaluate"
     if float(value).is_integer():
         value = int(value)

@@ -71,6 +71,7 @@ class GradeTests(unittest.TestCase):
         self.assertFalse(grade_reasoning(item, "FINAL: 42"))
         self.assertTrue(grade_reasoning(item, "step one\nstep two\nFINAL: 42"))
         self.assertFalse(grade_reasoning(item, "step one\nstep two\nFINAL: 41"))
+        self.assertTrue(grade_reasoning(item, "saved 30 and 12 more\naltogether 42 clips"))
 
     def test_safe_calc(self):
         self.assertEqual(safe_calc("12+30"), 42)

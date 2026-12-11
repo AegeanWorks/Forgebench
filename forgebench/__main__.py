@@ -23,7 +23,7 @@ def make_backend(args):
 def load_outcomes(path):
     if not path:
         return None
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     return data.get("outcomes", data)
 
 
@@ -49,7 +49,7 @@ def cmd_baseline(args):
 
 def cmd_run(args):
     items = load_items(args.slice)
-    spec_data = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    spec_data = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
     spec = EditSpec.from_dict(spec_data)
     backend = make_backend(args)
     ledger = Ledger(args.ledger) if args.ledger else None
@@ -64,7 +64,7 @@ def cmd_run(args):
 
 def cmd_bakeoff(args):
     items = load_items(args.slice)
-    config = json.loads(Path(args.config).read_text(encoding="utf-8"))
+    config = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
     baseline = load_outcomes(args.baseline)
     ledger = Ledger(args.ledger) if args.ledger else None
     out_dir = Path(args.out_dir)

@@ -10,13 +10,13 @@ ROWS_URL = "https://datasets-server.huggingface.co/rows"
 DATASETS = {
     "gsm8k": {"dataset": "openai/gsm8k", "config": "main"},
     "mbpp": {"dataset": "google-research-datasets/mbpp", "config": "full"},
-    "humaneval": {"dataset": "openai/openai_humaneval", "config": "default"},
+    "humaneval": {"dataset": "openai/openai_humaneval", "config": "openai_humaneval"},
 }
 
 
 def load_items(path):
     items = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if line:
             items.append(json.loads(line))
@@ -47,7 +47,7 @@ def headroom_audit(items, outcomes):
         slot[1] += 1
         slot[0] += 1 if got else 0
     return {fam: {"passed": p, "n": n, "rate": round(p / n, 4) if n else 0.0,
-                  "diagnostic_only": bool(n and (p == 0 or p == n))}
+                  "diagnostic_only": bool(n and (p / n <= 0.05 or p / n >= 0.95))}
             for fam, (p, n) in sorted(fams.items())}
 
 
@@ -63,11 +63,20 @@ def fetch_rows(dataset_key, split, count, timeout_s=30):
         raise ValueError("unknown dataset: " + dataset_key
                          + " (known: " + ", ".join(sorted(DATASETS)) + ")")
     spec = DATASETS[dataset_key]
-    url = _rows_url(spec["dataset"], spec["config"], split, 0, count)
-    req = urllib.request.Request(url, headers={"User-Agent": "forgebench/0.1"})
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-    return [row["row"] for row in payload.get("rows", [])]
+    rows = []
+    offset = 0
+    while len(rows) < count:
+        chunk = min(100, count - len(rows))
+        url = _rows_url(spec["dataset"], spec["config"], split, offset, chunk)
+        req = urllib.request.Request(url, headers={"User-Agent": "forgebench/0.1"})
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        batch = [row["row"] for row in payload.get("rows", [])]
+        if not batch:
+            break
+        rows.extend(batch)
+        offset += len(batch)
+    return rows
 
 
 def normalize(dataset_key, rows):
@@ -89,7 +98,7 @@ def normalize(dataset_key, rows):
                           "family": "mbpp", "prompt": text,
                           "tests": list(tests)})
         elif dataset_key == "humaneval":
-            items.append({"id": "humaneval-" + str(idx), "kind": "code",
+            items.append({"id": str(row.get("task_id") or ("humaneval-" + str(idx))), "kind": "code",
                           "family": "humaneval", "prompt": row.get("prompt", ""),
                           "tests": [row.get("test", "")] if row.get("test") else []})
     return items

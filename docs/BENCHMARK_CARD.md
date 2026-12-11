@@ -1,0 +1,50 @@
+# ForgeBench Benchmark Card v1 — public reasoning & coding only
+
+Status: pinned slices below; scores are slice scores, never full-suite
+scores. Factual-knowledge suites are excluded by design: knowledge lives
+in tools/context, the model is judged on reasoning and code that works.
+
+## Suites (licences verified on provider pages, 2026-12-11)
+
+| suite | licence | full size | pinned slice | slice_hash | role |
+|---|---|---|---|---|---|
+| GSM8K (openai/gsm8k, main) | MIT | 7,473 train / 1,319 test | train first 120 (`slices/gsm8k-train-120.jsonl`) | `66400796680262e7` | dev/search surface (math reasoning, trace + FINAL marker) |
+| MBPP (google-research-datasets/mbpp, full) | CC-BY-4.0 | 974 | train first 60 | `aeef0a3bbfbba8d2` | screen-tier coding (executed tests; entry-point hint appended) |
+| HumanEval (openai/openai_humaneval) | MIT | 164 test | test first 20 | `a738ab2fb4487bab` | confirmation only (no train split; search use burns items) |
+
+Re-pin reproducibly: `python -m forgebench fetch --dataset <k> --split <s> --count <n> --out <path>`
+(writes `<path>.manifest.json` with the same hash). Fetched slice files
+are git-ignored; this card + manifests are the committed record.
+
+Async adoption tier (not in the 60 s loop): full GSM8K test (1,319),
+HumanEval full (164), BigCodeBench (Apache-2.0, 1,140), LiveCodeBench
+(MIT, rolling contest windows). No adoption claim from a slice alone.
+
+## Divisions
+
+- `single-shot`: one generation, trace + FINAL (reasoning) or executed
+  tests (code). Comparable to published protocols.
+- `tool-assisted`: CALC tool rounds and/or code repair rounds with
+  sandbox test feedback; rounds and tool time recorded per item.
+
+## Scoring
+
+- Reasoning: trace required (>= 2 non-empty lines); the answer is the
+  FINAL marker when present, otherwise the last number in the reply
+  (Anvil number-check semantics — measured 2026-12-11: Qwen2.5-0.5B
+  reasons correctly but ignores the marker, scoring 1/30 marker-only).
+- Code: generated Python executed with the item tests in a timed
+  subprocess (`FORGEBENCH_PASS` sentinel); text similarity never scores.
+- Paired vs parent baseline: exact McNemar + Wilson 95% CI; alpha is
+  ledger-corrected (0.05/K over all prior verdicts on the same
+  parent+class). Blocks at <=5% or >=95% baseline pass are diagnostic only.
+
+## Known limitations
+
+- Slice n is small by design (60 s budget): only large deltas resolve;
+  adoption-grade evidence needs the async full suites.
+- GSM8K train first-120 is an offset slice, not a random sample; treat
+  rates as slice rates.
+- MBPP entry-point hint is a harness convention recorded here; it makes
+  the screen slice not directly comparable to raw MBPP protocols.
+- Fake-backend results (tier `fake`) are pipeline tests, never scores.

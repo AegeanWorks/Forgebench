@@ -14,3 +14,10 @@
 __pycache__/
 *.py[cod]
 node_modules/
+
+# fetched slices / run artifacts (re-pin via forgebench fetch; manifests stay in docs)
+slices/
+runs/
+site/
+__pycache__/
+*.pyc

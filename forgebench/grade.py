@@ -21,11 +21,23 @@ def has_trace(text):
     return len(lines) >= 2
 
 
+def last_number(text):
+    hits = re.findall(r"-?[0-9][0-9,]*\.?[0-9]*", text or "")
+    return hits[-1].replace(",", "") if hits else None
+
+
 def grade_reasoning(item, text):
-    """Pass iff a trace exists and the final marker matches the answer."""
+    """Pass iff a trace exists and the answer matches.
+
+    Answer source: FINAL marker if present, else the last number in the
+    reply (Anvil number-check semantics). Real instruct models routinely
+    ignore the marker while reasoning correctly (measured 2026-12-11:
+    correct 72/10/42 with no marker), so marker-only grading would score
+    format, not reasoning.
+    """
     if not has_trace(text):
         return False
-    got = extract_final(text)
+    got = extract_final(text) or last_number(text)
     want = str(item.get("answer", "")).replace(",", "")
     if got is None or want == "":
         return False
