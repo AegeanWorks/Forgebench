@@ -64,10 +64,12 @@ class EditSpec:
         return hashlib.sha256(blob).hexdigest()[:16]
 
     def class_key(self):
+        method = self.meta.get("method", "")
+        suffix = ":" + method if method else ""
         tag = "-ffn" if "ffn" in self.tensor else ""
         if self.kind == "gguf-patch" and ("single" in self.meta.get("granularity", "")):
             tag = "-single-neuron-ffn" if tag else tag
-        return self.model_id.lower() + ":" + self.kind + tag
+        return self.model_id.lower() + ":" + self.kind + tag + suffix
 
     def closed_key(self):
         direction = ""

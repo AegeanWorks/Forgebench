@@ -2,7 +2,7 @@
 import time
 
 from .backend import BackendError, calc_reply
-from .grade import grade_code, grade_reasoning
+from .grade import extract_final, grade_code, grade_reasoning, last_number
 from .spec import SpecError, validate_gate0
 from .stats import compare_outcomes
 
@@ -16,12 +16,14 @@ class DeadlineExceeded(RuntimeError):
     pass
 
 
-def build_messages(item, tools):
+def build_messages(item, tools, system_extra=""):
     context = item.get("context", "")
     prompt = item.get("prompt", "")
     if context:
         prompt = "Context:\n" + context + "\n\n" + prompt
     system = SYSTEM_CODE if item.get("kind") == "code" else SYSTEM_MATH
+    if system_extra:
+        system = system + "\n\n" + system_extra
     if tools:
         system += (" You may ask for a calculation with a line 'CALC: <expr>' "
                    "and you will receive 'CALC_RESULT: <value>'.")
@@ -29,9 +31,9 @@ def build_messages(item, tools):
             {"role": "user", "content": prompt}]
 
 
-def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s):
+def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra="", temperature=0.0):
     """One item, optional CALC tool rounds and code repair rounds."""
-    messages = build_messages(item, tools)
+    messages = build_messages(item, tools, system_extra)
     tool_calls = 0
     repairs = 0
     while True:
@@ -39,7 +41,7 @@ def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s):
         if remaining <= 0:
             raise DeadlineExceeded("watchdog")
         timeout_s = min(per_item_timeout_s, max(1.0, remaining))
-        text = backend.chat(messages, timeout_s=timeout_s, item=item)
+        text = backend.chat(messages, timeout_s=timeout_s, item=item, temperature=temperature)
         if tools:
             reply = calc_reply(text)
             if reply is not None and tool_calls < 2:
@@ -59,17 +61,51 @@ def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s):
         return text, tool_calls, repairs
 
 
-def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s):
+def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra="",
+               majority_k=1, temperature=0.8):
     started = time.monotonic()
-    text, tool_calls, repairs = ask_item(
-        backend, item, tools, repair_rounds, deadline, per_item_timeout_s)
+    tool_calls, repairs, samples = 0, 0, 1
+    if majority_k and majority_k > 1:
+        text, samples = _majority_ask(
+            backend, item, deadline, per_item_timeout_s, system_extra,
+            majority_k, temperature)
+    else:
+        text, tool_calls, repairs = ask_item(
+            backend, item, tools, repair_rounds, deadline, per_item_timeout_s,
+            system_extra)
     if item.get("kind") == "code":
         passed, _err = grade_code(item, text)
     else:
         passed = grade_reasoning(item, text)
     ms = round((time.monotonic() - started) * 1000.0, 1)
     return {"id": item["id"], "passed": bool(passed), "family": item.get("family", "?"),
-            "ms": ms, "tool_calls": tool_calls, "repairs": repairs}
+            "ms": ms, "tool_calls": tool_calls, "repairs": repairs, "samples": samples}
+
+
+def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, majority_k, temperature):
+    """Self-consistency: sample until one answer clinches a majority."""
+    texts = []
+    counts = {}
+    order = []
+    for _round in range(majority_k):
+        text, _tc, _rep = ask_item(
+            backend, item, False, 0, deadline, per_item_timeout_s,
+            system_extra, temperature=temperature)
+        ans = extract_final(text) or last_number(text)
+        texts.append((ans, text))
+        if ans is not None:
+            if ans not in counts:
+                order.append(ans)
+            counts[ans] = counts.get(ans, 0) + 1
+            if counts[ans] > majority_k // 2:
+                break
+    if not counts:
+        return texts[0][1], len(texts)
+    best = max(order, key=lambda a: counts[a])
+    for ans, text in texts:
+        if ans == best:
+            return text, len(texts)
+    return texts[0][1], len(texts)
 
 
 def screen_order(items):
@@ -87,7 +123,8 @@ def screen_order(items):
 
 def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                   budget_s=55.0, stage1_n=30, per_item_timeout_s=20.0,
-                  tools=False, repair_rounds=0, slice_meta=None):
+                  tools=False, repair_rounds=0, slice_meta=None, system_extra="",
+                  majority_k=1, temperature=0.8):
     """Run one candidate end to end. Returns the result dict (also ledgered)."""
     started = time.monotonic()
     deadline = started + budget_s
@@ -95,7 +132,8 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
     base_record = {"candidate": spec.name, "spec_hash": spec.spec_hash(),
                    "class_key": spec.class_key(), "kind": spec.kind,
                    "slice_hash": slice_meta.get("slice_hash", ""),
-                   "division": "tool-assisted" if (tools or repair_rounds) else "single-shot"}
+                   "division": ("sampled-majority" if majority_k and majority_k > 1
+                                else "tool-assisted" if (tools or repair_rounds) else "single-shot")}
     try:
         validate_gate0(spec)
     except SpecError as exc:
@@ -116,7 +154,8 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
     try:
         for idx, item in enumerate(ordered):
             row = grade_item(backend, item, tools, repair_rounds,
-                             deadline, per_item_timeout_s)
+                             deadline, per_item_timeout_s, system_extra,
+                             majority_k=majority_k, temperature=temperature)
             outcomes[item["id"]] = row["passed"]
             rows.append(row)
             if idx + 1 == stage1_n and baseline_outcomes:
@@ -142,7 +181,7 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                   spec=spec.to_dict(), alpha=alpha, stats=stats,
                   items_done=len(rows), items_total=len(items),
                   median_item_ms=_median([r["ms"] for r in rows]),
-                  wall_ms=wall_ms, budget_s=budget_s,
+                  wall_ms=wall_ms, budget_s=budget_s, majority_k=majority_k,
                   verification_tier=getattr(backend, "tier", "?"),
                   backend_model=getattr(backend, "model", ""),
                   deterministic=bool(getattr(backend, "deterministic", False)),

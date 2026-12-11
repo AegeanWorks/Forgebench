@@ -28,7 +28,7 @@ class FakeBackend:
         self.model = model
         self.calls = 0
 
-    def chat(self, messages, max_tokens=256, timeout_s=30, item=None):
+    def chat(self, messages, max_tokens=256, timeout_s=30, item=None, temperature=0.0):
         self.calls += 1
         item = item or {}
         user = next((m["content"] for m in reversed(messages)
@@ -73,10 +73,10 @@ class HttpBackend:
         self.model = model
         self.calls = 0
 
-    def chat(self, messages, max_tokens=256, timeout_s=30, item=None):
+    def chat(self, messages, max_tokens=256, timeout_s=30, item=None, temperature=0.0):
         self.calls += 1
         body = json.dumps({"model": self.model, "messages": messages,
-                           "temperature": 0, "max_tokens": max_tokens}).encode("utf-8")
+                           "temperature": temperature, "max_tokens": max_tokens}).encode("utf-8")
         req = urllib.request.Request(
             self.base_url + "/chat/completions", data=body,
             headers={"Content-Type": "application/json",

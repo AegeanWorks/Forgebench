@@ -78,13 +78,19 @@ def cmd_bakeoff(args):
         else:
             backend = HttpBackend(entry["base_url"], model=entry.get("model", "local"))
         spec = EditSpec.from_dict(entry.get("spec", {"name": entry["name"], "kind": "none"}))
+        extra = ""
+        if entry.get("exemplars_file"):
+            extra = "Examples:\n" + Path(entry["exemplars_file"]).read_text(encoding="utf-8-sig")
         result = run_candidate(
             spec, backend, items, baseline, ledger,
             budget_s=args.budget_s, stage1_n=args.stage1_n,
             tools=bool(entry.get("tools", False)),
             repair_rounds=int(entry.get("repair_rounds", 0)),
             slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice),
-                        "bakeoff": True})
+                        "bakeoff": True},
+            system_extra=extra,
+            majority_k=int(entry.get("majority_k", 1)),
+            temperature=float(entry.get("temperature", 0.8)))
         path = out_dir / (entry["name"] + ".json")
         path.write_text(json.dumps(result, indent=1, sort_keys=True), encoding="utf-8")
         summaries.append({"name": entry["name"], "verdict": result["verdict"],

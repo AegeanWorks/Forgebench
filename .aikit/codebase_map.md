@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `14`
-- **Total Classes**: `14`
-- **Total Top-Level Functions**: `46`
-- **Total Class Methods**: `33`
-- **Total Source Lines**: `1202`
+- **Total Python Modules**: `18`
+- **Total Classes**: `16`
+- **Total Top-Level Functions**: `58`
+- **Total Class Methods**: `38`
+- **Total Source Lines**: `1531`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`14` module(s))
+- **Indexed**: python (`18` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -40,7 +40,7 @@
 ### [`forgebench/__main__.py`](forgebench/__main__.py)
 > *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger.*
 
-**Size**: `185` lines
+**Size**: `191` lines
 
 **Functions:**
 - `def make_backend(args)`
@@ -67,11 +67,11 @@
 - `class BackendError`
 - `class FakeBackend` - *Deterministic scripted backend. Tier is always 'fake' (never a claim).*
   - Method `.__init__(mode, model)`
-  - Method `.chat(messages, max_tokens, timeout_s, item)`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
   - Method `.tool_use_mode()`
 - `class HttpBackend` - *OpenAI-compatible chat endpoint (e.g. a local llama.cpp server).*
   - Method `.__init__(base_url, model)`
-  - Method `.chat(messages, max_tokens, timeout_s, item)`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
 
 **Functions:**
 - `def calc_reply(text)` - *If text asks for CALC, return the tool reply text, else None.*
@@ -133,17 +133,18 @@
 ### [`forgebench/runner.py`](forgebench/runner.py)
 > *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
 
-**Size**: `196` lines
+**Size**: `235` lines
 
 **Classes:**
 - `class DeadlineExceeded`
 
 **Functions:**
-- `def build_messages(item, tools)`
-- `def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s)` - *One item, optional CALC tool rounds and code repair rounds.*
-- `def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s)`
+- `def build_messages(item, tools, system_extra)`
+- `def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, temperature)` - *One item, optional CALC tool rounds and code repair rounds.*
+- `def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, majority_k, temperature)`
+- `def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, majority_k, temperature)` - *Self-consistency: sample until one answer clinches a majority.*
 - `def screen_order(items)` - *Deterministic family-interleaved order for a stratified stage 1.*
-- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
+- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta, system_extra, majority_k, temperature)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
 - `def _stage1_kill(rows, baseline)` - *Resolvable-loss floor: >=3 net losses in one family (ADR-126 spirit).*
 - `def _median(values)`
 - `def run_baseline(backend, items, *, budget_s, per_item_timeout_s, tools, repair_rounds)` - *Probe the parent on a slice; returns (outcomes, meta). Baseline runs*
@@ -170,7 +171,7 @@
 ### [`forgebench/spec.py`](forgebench/spec.py)
 > *Gate 0: edit-spec legality, closed-class registry, dose discipline.*
 
-**Size**: `112` lines
+**Size**: `114` lines
 
 **Classes:**
 - `class SpecError`
@@ -196,6 +197,35 @@
 - `def mcnemar_exact(gains, losses)` - *Two-sided exact McNemar p-value from discordant pair counts.*
 - `def wilson_interval(passed, total, z)` - *95% Wilson score interval for a pass rate.*
 - `def compare_outcomes(baseline, candidate)` - *Paired comparison of {item_id: passed} dicts. Returns a stats dict.*
+
+---
+
+### [`forgebench/train_data.py`](forgebench/train_data.py)
+> *Training-data builders for the gain wave (H2/H5).*
+
+**Size**: `97` lines
+
+**Functions:**
+- `def _clean(text)`
+- `def parse_gsm_answer(answer_text)` - *Split a GSM8K solution into (segments, final_answer).*
+- `def build_single(item)` - *Chat messages: steps with annotations stripped, then FINAL line.*
+- `def build_calc(item, max_calc)` - *Chat messages with CALC tool rounds from the canonical annotations.*
+- `def normalize_prompt(text)`
+- `def decontaminate(train_items, test_items)` - *Exact normalized-prompt overlap between train and confirmation sets.*
+- `def encode_example(tokenizer, messages, max_len)` - *Tokenize chat messages completion-only (rendered-string path, stable*
+
+---
+
+### [`forgebench/training.py`](forgebench/training.py)
+> *LoRA training loop for gain-wave candidates (async, offline).*
+
+**Size**: `107` lines
+
+**Functions:**
+- `def load_examples(path)`
+- `def encode_all(tokenizer, examples, max_len)`
+- `def make_batch(encoded_slice, pad_id)`
+- `def train_lora(model_path, examples_path, out_dir, *, epochs, lr, batch_size, max_len, limit, seed, log_every)`
 
 ---
 
@@ -240,5 +270,30 @@
 
 **Functions:**
 - `def spec(**kw)`
+
+---
+
+### [`tests/test_majority.py`](tests/test_majority.py)
+> *Sampled-majority (self-consistency) runner tests.*
+
+**Size**: `29` lines
+
+**Classes:**
+- `class MajorityTests`
+  - Method `.test_majority_gain()`
+
+---
+
+### [`tests/test_train_data.py`](tests/test_train_data.py)
+> *Gain-wave data builder tests.*
+
+**Size**: `49` lines
+
+**Classes:**
+- `class TrainDataTests`
+  - Method `.test_parse_annotations()`
+  - Method `.test_build_single_and_calc()`
+  - Method `.test_decontaminate()`
+  - Method `.test_encode_example_stub_tokenizer()`
 
 ---

@@ -1,0 +1,362 @@
+{
+ "alpha": 0.05,
+ "backend_model": "qwen2.5-0.5b",
+ "budget_s": 55.0,
+ "candidate": "F-majority4",
+ "class_key": "qwen2.5-0.5b-instruct-q4_k_m:none:majority4",
+ "deterministic": true,
+ "division": "sampled-majority",
+ "items_done": 30,
+ "items_total": 30,
+ "kind": "none",
+ "majority_k": 4,
+ "median_item_ms": 1450.0,
+ "outcomes": {
+  "gsm8k-600": true,
+  "gsm8k-601": false,
+  "gsm8k-602": false,
+  "gsm8k-603": false,
+  "gsm8k-604": false,
+  "gsm8k-605": false,
+  "gsm8k-606": false,
+  "gsm8k-607": false,
+  "gsm8k-608": true,
+  "gsm8k-609": false,
+  "gsm8k-610": true,
+  "gsm8k-611": false,
+  "gsm8k-612": false,
+  "gsm8k-613": true,
+  "gsm8k-614": true,
+  "gsm8k-615": false,
+  "gsm8k-616": false,
+  "gsm8k-617": true,
+  "gsm8k-618": false,
+  "gsm8k-619": false,
+  "gsm8k-620": true,
+  "gsm8k-621": false,
+  "gsm8k-622": false,
+  "gsm8k-623": false,
+  "gsm8k-624": false,
+  "gsm8k-625": true,
+  "gsm8k-626": false,
+  "gsm8k-627": true,
+  "gsm8k-628": true,
+  "gsm8k-629": true
+ },
+ "reason": "",
+ "rows": [
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-600",
+   "ms": 2549.9,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-601",
+   "ms": 2564.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-602",
+   "ms": 2381.2,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-603",
+   "ms": 1490.7,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-604",
+   "ms": 1086.7,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-605",
+   "ms": 352.3,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-606",
+   "ms": 2428.0,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-607",
+   "ms": 848.4,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-608",
+   "ms": 406.8,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-609",
+   "ms": 1690.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-610",
+   "ms": 1386.8,
+   "passed": true,
+   "repairs": 0,
+   "samples": 3,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-611",
+   "ms": 1056.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-612",
+   "ms": 1216.2,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-613",
+   "ms": 723.4,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-614",
+   "ms": 1425.0,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-615",
+   "ms": 800.5,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-616",
+   "ms": 2241.5,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-617",
+   "ms": 1500.2,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-618",
+   "ms": 1885.7,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-619",
+   "ms": 1475.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-620",
+   "ms": 1922.9,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-621",
+   "ms": 1624.8,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-622",
+   "ms": 338.5,
+   "passed": false,
+   "repairs": 0,
+   "samples": 3,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-623",
+   "ms": 1496.5,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-624",
+   "ms": 903.1,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-625",
+   "ms": 1032.7,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-626",
+   "ms": 944.0,
+   "passed": false,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-627",
+   "ms": 1802.4,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-628",
+   "ms": 1345.8,
+   "passed": true,
+   "repairs": 0,
+   "samples": 3,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-629",
+   "ms": 1520.7,
+   "passed": true,
+   "repairs": 0,
+   "samples": 4,
+   "tool_calls": 0
+  }
+ ],
+ "schema": 1,
+ "slice_hash": "3f2c01ae64af71aa",
+ "slice_meta": {
+  "bakeoff": true,
+  "slice": "runs/gsm-dev30.jsonl",
+  "slice_hash": "3f2c01ae64af71aa"
+ },
+ "spec": {
+  "adapter_path": "",
+  "allow_closed": "",
+  "channel": "",
+  "dose": 1.0,
+  "kind": "none",
+  "meta": {
+   "method": "majority4"
+  },
+  "model_id": "qwen2.5-0.5b-instruct-q4_k_m",
+  "name": "F-majority4",
+  "quant": "Q8_0",
+  "rows": [],
+  "tensor": ""
+ },
+ "spec_hash": "58f6f0f23e7cbf48",
+ "stats": {
+  "baseline_passed": 12,
+  "baseline_wilson95": [
+   0.2459,
+   0.5768
+  ],
+  "candidate_passed": 11,
+  "candidate_wilson95": [
+   0.2187,
+   0.5449
+  ],
+  "delta_pp": -3.333,
+  "gains": 4,
+  "losses": 5,
+  "mcnemar_p": 1.0,
+  "n_paired": 30
+ },
+ "verdict": "no_gain",
+ "verification_tier": "http",
+ "wall_ms": 42450.6
+}
