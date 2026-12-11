@@ -38,6 +38,10 @@ forgebench/
 ├── forgebench/               <- core package: spec (Gate 0), ledger+alpha, stats (McNemar/Wilson), grading+tools, slices, backends, staged runner, qualification, leaderboard
 ├── tests/                    <- unittest suite incl. pipeline fixtures (fake tier, never a claim)
 ├── docs/USAGE.md             <- commands, slices, divisions, verdict vocabulary
+├── docs/BENCHMARK_CARD.md    <- pinned public slices, licences, hashes, scoring
+├── docs/P0.md                <- calibration + first real bake-off record (2026-12-11)
+├── docs/leaderboard/         <- generated static leaderboard (results/*.json)
+├── results/                  <- committed real-backend result JSON (leaderboard source)
 └── .aikit/                   <- this project's memory: record, ledger, decisions
 ```
 

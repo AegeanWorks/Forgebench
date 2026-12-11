@@ -1,0 +1,329 @@
+{
+ "alpha": 0.025,
+ "backend_model": "qwen2.5-0.5b",
+ "budget_s": 55.0,
+ "candidate": "B-parent-tools",
+ "class_key": "qwen2.5-0.5b-instruct-q4_k_m:none",
+ "deterministic": true,
+ "division": "tool-assisted",
+ "items_done": 30,
+ "items_total": 30,
+ "kind": "none",
+ "median_item_ms": 881.2,
+ "outcomes": {
+  "gsm8k-0": false,
+  "gsm8k-1": false,
+  "gsm8k-10": false,
+  "gsm8k-11": false,
+  "gsm8k-12": false,
+  "gsm8k-13": false,
+  "gsm8k-14": false,
+  "gsm8k-15": false,
+  "gsm8k-16": false,
+  "gsm8k-17": false,
+  "gsm8k-18": false,
+  "gsm8k-19": false,
+  "gsm8k-2": false,
+  "gsm8k-20": false,
+  "gsm8k-21": false,
+  "gsm8k-22": false,
+  "gsm8k-23": true,
+  "gsm8k-24": false,
+  "gsm8k-25": false,
+  "gsm8k-26": false,
+  "gsm8k-27": false,
+  "gsm8k-28": false,
+  "gsm8k-29": false,
+  "gsm8k-3": false,
+  "gsm8k-4": false,
+  "gsm8k-5": false,
+  "gsm8k-6": true,
+  "gsm8k-7": false,
+  "gsm8k-8": false,
+  "gsm8k-9": false
+ },
+ "reason": "stage-1 floor kill (resolvable family loss)",
+ "rows": [
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-0",
+   "ms": 1232.5,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-1",
+   "ms": 207.5,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-2",
+   "ms": 628.3,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-3",
+   "ms": 725.6,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-4",
+   "ms": 478.0,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-5",
+   "ms": 869.5,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-6",
+   "ms": 989.1,
+   "passed": true,
+   "repairs": 0,
+   "tool_calls": 2
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-7",
+   "ms": 409.2,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-8",
+   "ms": 1130.2,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-9",
+   "ms": 1806.9,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 2
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-10",
+   "ms": 708.1,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-11",
+   "ms": 832.1,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-12",
+   "ms": 868.0,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-13",
+   "ms": 662.8,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-14",
+   "ms": 972.9,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-15",
+   "ms": 1247.3,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-16",
+   "ms": 2895.6,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-17",
+   "ms": 722.6,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-18",
+   "ms": 830.8,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-19",
+   "ms": 758.3,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-20",
+   "ms": 787.6,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-21",
+   "ms": 1339.7,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 2
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-22",
+   "ms": 1553.2,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 0
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-23",
+   "ms": 1004.3,
+   "passed": true,
+   "repairs": 0,
+   "tool_calls": 2
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-24",
+   "ms": 990.2,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-25",
+   "ms": 893.0,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-26",
+   "ms": 957.5,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-27",
+   "ms": 1710.1,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-28",
+   "ms": 596.6,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 1
+  },
+  {
+   "family": "gsm8k",
+   "id": "gsm8k-29",
+   "ms": 3718.5,
+   "passed": false,
+   "repairs": 0,
+   "tool_calls": 0
+  }
+ ],
+ "schema": 1,
+ "slice_hash": "2d4e4b9c816ff0f1",
+ "slice_meta": {
+  "bakeoff": true,
+  "slice": "runs/gsm-train-30.jsonl",
+  "slice_hash": "2d4e4b9c816ff0f1"
+ },
+ "spec": {
+  "adapter_path": "",
+  "allow_closed": "",
+  "channel": "",
+  "dose": 1.0,
+  "kind": "none",
+  "meta": {},
+  "model_id": "qwen2.5-0.5b-instruct-q4_k_m",
+  "name": "B-parent-tools",
+  "quant": "Q8_0",
+  "rows": [],
+  "tensor": ""
+ },
+ "spec_hash": "4454badc4a047f66",
+ "stats": {
+  "baseline_passed": 7,
+  "baseline_wilson95": [
+   0.1179,
+   0.4093
+  ],
+  "candidate_passed": 2,
+  "candidate_wilson95": [
+   0.0185,
+   0.2132
+  ],
+  "delta_pp": -16.667,
+  "gains": 1,
+  "losses": 6,
+  "mcnemar_p": 0.125,
+  "n_paired": 30
+ },
+ "verdict": "SCREEN_INCOMPLETE",
+ "verification_tier": "http",
+ "wall_ms": 32538.5
+}

@@ -3,12 +3,12 @@
     "active_phase": 4,
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1796984858.09074,
+    "lease_until": 1796985724.19052,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-v1",
-    "updated_at": 1796977658.09074,
+    "updated_at": 1796978524.19052,
     "workspaces": [
       {
         "name": "forgebench",
@@ -98,6 +98,58 @@
       "task_id": "forgebench-v1",
       "timestamp": 1796977658.09074,
       "timestamp_str": "2026-12-11 11:27:38",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[3/5] Public slices pinned (GSM8K/MBPP/HumanEval hashes), P0 qualification, grader fixes: last-number fallback, CALC SyntaxError, BOM tolerance, rows pagination",
+      "files_affected": [],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-v1",
+      "timestamp": 1796978418.67978,
+      "timestamp_str": "2026-12-11 11:40:18",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[4/5] Real bake-off Qwen2.5-0.5B GSM30: Vulkan A no_gain complete 15.5s +3.3pp p=1.0; B CALC tools -23.3pp stage1-killed 6.2s; CPU lane deadline-incomplete; leaderboard generated",
+      "files_affected": [],
+      "phase": "phase 3",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-v1",
+      "timestamp": 1796978431.47092,
+      "timestamp_str": "2026-12-11 11:40:31",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "checklists": "passed",
+      "description": "[3/5][4/5] Phase 4 gates pass (5/5) after README tree fix",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-v1",
+      "timestamp": 1796978524.19052,
+      "timestamp_str": "2026-12-11 11:42:04",
       "workspaces": [
         {
           "name": "forgebench",
