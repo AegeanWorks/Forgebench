@@ -1,14 +1,20 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 2,
     "continuations": [],
-    "last_phase": "phase 4",
-    "lease_until": 1797006932.333,
+    "impact_assessment": {
+      "benefits": "Steps/sec measured before scaling; merged GGUF judged by unchanged ForgeBench loop; negative result closes single-format SFT at 1.5B honestly.",
+      "mitigation": "Limit 300 single-format examples, lr 1e-4, save adapter; dev30 gate before any test spend; probe isolation in place",
+      "risks": "contract: none; dependency: HF download ~3GB + CPU training ~1h; concurrency: training CPU-only, bench lane sequential after; state: ledger alpha, test30 one-shot only if dev wins",
+      "why": "0.5B LoRA falsified but 1.5B is now incumbent parent with headroom (dev 21/30, test 13/30); single-format-only training (calc dilution suspected in v1) is the cleanest H2 test at viable scale."
+    },
+    "last_phase": "phase 2",
+    "lease_until": 1797006948.31681,
     "owner": "opencode:pm",
     "started_by": "opencode:pm",
     "status": "in_progress",
-    "task_id": "forgebench-mbpp60",
-    "updated_at": 1796999732.333,
+    "task_id": "forgebench-train15",
+    "updated_at": 1796999748.31681,
     "workspaces": [
       {
         "name": "forgebench",
@@ -17,40 +23,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:pm",
-      "description": "[3/5] Public slices pinned (GSM8K/MBPP/HumanEval hashes), P0 qualification, grader fixes: last-number fallback, CALC SyntaxError, BOM tolerance, rows pagination",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796978418.67978,
-      "timestamp_str": "2026-12-11 11:40:18",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "description": "[4/5] Real bake-off Qwen2.5-0.5B GSM30: Vulkan A no_gain complete 15.5s +3.3pp p=1.0; B CALC tools -23.3pp stage1-killed 6.2s; CPU lane deadline-incomplete; leaderboard generated",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796978431.47092,
-      "timestamp_str": "2026-12-11 11:40:31",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
     {
       "agent": "opencode:pm",
       "checklists": "passed",
@@ -385,6 +357,47 @@
       "task_id": "forgebench-mbpp60",
       "timestamp": 1796999732.333,
       "timestamp_str": "2026-12-11 17:35:32",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:pm",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'forgebench-mbpp60' completed successfully.",
+      "head": "faeca12618ec3e467944b8243fafd687673259d5",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "forgebench-mbpp60",
+      "timestamp": 1796999742.84694,
+      "timestamp_str": "2026-12-11 17:35:42"
+    },
+    {
+      "agent": "opencode:pm",
+      "description": "[1/2] Plan: train Qwen2.5-1.5B LoRA (single-format verified traces x300, 1 epoch CPU) on incumbent lane; bake-off dev30/test30 vs 1.5B base",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Steps/sec measured before scaling; merged GGUF judged by unchanged ForgeBench loop; negative result closes single-format SFT at 1.5B honestly.",
+        "mitigation": "Limit 300 single-format examples, lr 1e-4, save adapter; dev30 gate before any test spend; probe isolation in place",
+        "risks": "contract: none; dependency: HF download ~3GB + CPU training ~1h; concurrency: training CPU-only, bench lane sequential after; state: ledger alpha, test30 one-shot only if dev wins",
+        "why": "0.5B LoRA falsified but 1.5B is now incumbent parent with headroom (dev 21/30, test 13/30); single-format-only training (calc dilution suspected in v1) is the cleanest H2 test at viable scale."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "3dbc745cff0fddef73dbd16e9ef12f28942ad0a53efeb45306f3ce77f2f9f97e",
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1796999748.31681,
+      "timestamp_str": "2026-12-11 17:35:48",
       "workspaces": [
         {
           "name": "forgebench",
