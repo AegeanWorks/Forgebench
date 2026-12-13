@@ -8,7 +8,14 @@ def mcnemar_exact(gains, losses):
     if n == 0:
         return 1.0
     k = min(gains, losses)
-    tail = sum(math.comb(n, i) for i in range(0, k + 1)) * (0.5 ** n)
+    # Build each exact binomial coefficient from the previous one, avoiding
+    # a fresh combinatorial calculation for every term of the tail.
+    coefficient = 1
+    tail_count = 0
+    for i in range(k + 1):
+        tail_count += coefficient
+        coefficient = coefficient * (n - i) // (i + 1)
+    tail = tail_count * (0.5 ** n)
     return min(1.0, 2.0 * tail)
 
 

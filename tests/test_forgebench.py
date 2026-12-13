@@ -1,5 +1,6 @@
 """ForgeBench v1 tests: pipeline, gates, stats, grading, tools, board."""
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ from forgebench.backend import FakeBackend
 from forgebench.board import build_board
 from forgebench.grade import grade_code, grade_reasoning, safe_calc
 from forgebench.ledger import Ledger
-from forgebench.runner import run_baseline, run_candidate
+from forgebench.runner import run_baseline, run_candidate, screen_order
 from forgebench.slice import distinctness, load_items, slice_hash
 from forgebench.spec import EditSpec, SpecError, validate_gate0
 from forgebench.stats import compare_outcomes, mcnemar_exact
@@ -34,6 +35,14 @@ class StatsTests(unittest.TestCase):
         self.assertEqual(stats["gains"], 1)
         self.assertEqual(stats["losses"], 1)
         self.assertEqual(stats["n_paired"], 3)
+
+    def test_mcnemar_matches_exact_binomial_sum(self):
+        for n in list(range(101)) + [500, 1000]:
+            for gains in {0, n // 4, n // 2, n}:
+                losses = n - gains
+                tail = sum(math.comb(n, i) for i in range(min(gains, losses) + 1)) * (0.5 ** n)
+                expected = min(1.0, 2.0 * tail)
+                self.assertEqual(mcnemar_exact(gains, losses), expected)
 
 
 class Gate0Tests(unittest.TestCase):
@@ -106,6 +115,33 @@ class SliceTests(unittest.TestCase):
 class RunnerTests(unittest.TestCase):
     def setUp(self):
         self.items = load_items(FIXTURE)
+
+    def test_screen_order_interleaves_sorted_families_until_exhausted(self):
+        items = [{"id": "b1", "family": "b"}, {"id": "a1", "family": "a"},
+                 {"id": "b2", "family": "b"}, {"id": "default"},
+                 {"id": "b3", "family": "b"}, {"id": "a2", "family": "a"},
+                 {"id": "b4", "family": "b"}]
+        original = list(items)
+        self.assertEqual([item["id"] for item in screen_order(items)],
+                         ["default", "a1", "b1", "a2", "b2", "b3", "b4"])
+        self.assertEqual(items, original)
+        self.assertEqual(screen_order([]), [])
+
+    def test_screen_order_preserves_stage1_floor_and_ledger(self):
+        items = [{"id": family + str(i), "family": family, "kind": "math", "answer": "1"}
+                 for family, i in [("b", 1), ("a", 1), ("b", 2), ("a", 2),
+                                   ("b", 3), ("a", 3), ("b", 4)]]
+        baseline = {item["id"]: True for item in items}
+        with tempfile.TemporaryDirectory() as td:
+            ledger = Ledger(Path(td) / "ledger.jsonl")
+            result = run_candidate(spec(), FakeBackend("wrong"), items, baseline,
+                                   ledger, stage1_n=5)
+            records = ledger.records()
+        self.assertEqual([row["id"] for row in result["rows"]],
+                         ["a1", "b1", "a2", "b2", "a3"])
+        self.assertEqual(result["verdict"], "SCREEN_INCOMPLETE")
+        self.assertEqual([record["phase"] for record in records], ["start", "verdict"])
+        self.assertEqual(records[-1]["verdict"], "SCREEN_INCOMPLETE")
 
     def test_gain_candidate_vs_wrong_baseline(self):
         math_items = [i for i in self.items if i["kind"] == "math"]
