@@ -1,20 +1,25 @@
 {
   "active_task": {
-    "active_phase": 2,
-    "continuations": [],
-    "impact_assessment": {
-      "benefits": "Steps/sec measured before scaling; merged GGUF judged by unchanged ForgeBench loop; negative result closes single-format SFT at 1.5B honestly.",
-      "mitigation": "Limit 300 single-format examples, lr 1e-4, save adapter; dev30 gate before any test spend; probe isolation in place",
-      "risks": "contract: none; dependency: HF download ~3GB + CPU training ~1h; concurrency: training CPU-only, bench lane sequential after; state: ledger alpha, test30 one-shot only if dev wins",
-      "why": "0.5B LoRA falsified but 1.5B is now incumbent parent with headroom (dev 21/30, test 13/30); single-format-only training (calc dilution suspected in v1) is the cleanest H2 test at viable scale."
-    },
-    "last_phase": "phase 2",
-    "lease_until": 1797006948.31681,
-    "owner": "opencode:pm",
+    "active_phase": 4,
+    "continuations": [
+      {
+        "agent": "commandcode:1",
+        "at": 1797011373.01185,
+        "from": "opencode:pm"
+      },
+      {
+        "agent": "commandcode:t3-forgebench",
+        "at": 1797068037.63886,
+        "from": "commandcode:1"
+      }
+    ],
+    "last_phase": "verification",
+    "lease_until": 1797191436.7487,
+    "owner": "commandcode:t3-forgebench",
     "started_by": "opencode:pm",
     "status": "in_progress",
     "task_id": "forgebench-train15",
-    "updated_at": 1796999748.31681,
+    "updated_at": 1797184236.7487,
     "workspaces": [
       {
         "name": "forgebench",
@@ -23,271 +28,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[3/5][4/5] Phase 4 gates pass (5/5) after README tree fix",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796978524.19052,
-      "timestamp_str": "2026-12-11 11:42:04",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[5/5] Phase 4 gates pass; topics/UI-id/media recorded; ready to complete",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796978755.63102,
-      "timestamp_str": "2026-12-11 11:45:55",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[5/5] Phase 4 pass after media-banner map refresh",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796978805.90332,
-      "timestamp_str": "2026-12-11 11:46:45",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'forgebench-v1' completed successfully.",
-      "head": "ef287e664c8599294736c85091c591ccd36b9003",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "forgebench-v1",
-      "timestamp": 1796978844.28816,
-      "timestamp_str": "2026-12-11 11:47:24"
-    },
-    {
-      "agent": "opencode:pm",
-      "description": "[1/3] Plan: gain wave - H5 repair-trace format + H2 expert training on public train splits (GSM8K train, APPS train audit), bake-off vs tool baseline",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Trained format may turn tools from -23pp into a gain; verified-trace experts address reasoning procedure directly; same 60s public loop measures it honestly incl. null outcome.",
-        "mitigation": "Data: public train splits + procedural generators only, n-gram decontamination published; low-lr unmerged adapters with predeclared doses; Gate 0-4 unchanged; no-lever outcome closes the class instead of dose-shopping",
-        "risks": "contract: none (same result schema); dependency: training stack (torch/peft or TC self-improve) is async offline only, declared at wave start; concurrency: training runs outside the bench loop, single server lane retained; state: ledger alpha continues across waves, decontamination vs test suites mandatory",
-        "why": "P0 bake-off: parent rerun no_gain (+3.3pp p=1.0, complete in 15.5s Vulkan); free-form CALC tools hurt (-23.3pp, killed 6.2s). Real weight gains need trained tool-use format and verified-trace training, not prompting."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "86e81384eaacd5501d3c85ac61d782d729ee8fe59506ec59691f270c8d345414",
-      "status": "in_progress",
-      "task_id": "forgebench-gainwave",
-      "timestamp": 1796979141.07972,
-      "timestamp_str": "2026-12-11 11:52:21",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "description": "[2/3] Dataset built: 500 GSM8K-train items -> 989 examples (500 single-shot FINAL traces + 489 CALC-turn traces from canonical calculator annotations); decontamination vs test-30 clean (0 overlap); dev30 held out (items 600-630, untrained); 20 tests pass",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "forgebench-gainwave",
-      "timestamp": 1796979498.01347,
-      "timestamp_str": "2026-12-11 11:58:18",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[3/3] Gain wave complete: 8 candidates measured on held-out dev30 (all no_gain/killed, none beats base 12/30); test slice not spent (no dev winner); board regenerated real=12",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-gainwave",
-      "timestamp": 1796982981.55774,
-      "timestamp_str": "2026-12-11 12:56:21",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'forgebench-gainwave' completed successfully.",
-      "head": "6567aa8bbf39b676ef678d38e343a8f639c01921",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "forgebench-gainwave",
-      "timestamp": 1796982992.76636,
-      "timestamp_str": "2026-12-11 12:56:32"
-    },
-    {
-      "agent": "opencode:pm",
-      "description": "[1/3] Plan: 3B gain wave - Thinking-Core ROCm experts on SmolLM3-3B (self-improve waves on procedural generators), ForgeBench public dev/test bake-off vs 3B Vulkan baseline",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "First realistic shot at a confirmed public gain; TC self-play already produced dev gains internally, now judged only on public GSM/MBPP dev+test slices in <=60s.",
-        "mitigation": "Phase 0 on 3B lane: re-qualify (null/negative/headroom/determinism) before candidates; slice sized by measured 3B tok/s to fit 60s; no dev winner = no test spend, recorded no-lever at 3B if so",
-        "risks": "contract: TC expert eval import into ForgeBench result schema (tier tc, outcomes only); dependency: TC binary + SmolLM3-3B weights download, ROCm in WSL; concurrency: single GPU lane, no parallel servers; state: ledger alpha continues, test slice one-shot per candidate",
-        "why": "0.5B wave falsified LoRA/exemplars/majority/CALC classes on held-out dev30 (best candidate -1 item vs base). 3B capacity is the recorded next hypothesis; TC experts hot-swap on ROCm RX9060XT which the host has."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "6e4f8ac37b5370a34e4426068613b21ada0a2fcdedbc45fd1fad73ccd54d8f6d",
-      "status": "in_progress",
-      "task_id": "forgebench-3bwav",
-      "timestamp": 1796982993.37148,
-      "timestamp_str": "2026-12-11 12:56:33",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "description": "[2/3] 3B-scale wave pivoted to fastest local candidates: qwen2.5-1.5b GSM dev30, coder-1.5b MBPP15 singleshot+repair1 vs 0.5B baselines (TC ROCm experts remain queued if parent-swap shows headroom)",
-      "files_affected": [],
-      "phase": "phase 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "forgebench-3bwav",
-      "timestamp": 1796988587.52773,
-      "timestamp_str": "2026-12-11 14:29:47",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[3/3] Scale wave complete: H +30pp dev (gain_candidate) and +16.7pp test direction (p=0.18 n=30, no adoption claim); I/J coder positive underpowered; full-test adoption run queued",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-3bwav",
-      "timestamp": 1796988772.63864,
-      "timestamp_str": "2026-12-11 14:32:52",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'forgebench-3bwav' completed successfully.",
-      "head": "eb1b90714e03bd4caf1688a93742408cd2551e67",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "forgebench-3bwav",
-      "timestamp": 1796988781.8922,
-      "timestamp_str": "2026-12-11 14:33:01"
-    },
-    {
-      "agent": "opencode:pm",
-      "description": "[1/2] Plan: async full GSM8K test adoption run (1319 items, 0.5B baseline vs 1.5B candidate, Vulkan) + MBPP60 coder/repair slice",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Adoption-grade public evidence for the first confirmed gain class; MBPP60 powers the repair hypothesis.",
-        "mitigation": "Predeclared: candidate already selected on dev; full test is winner-confirmation only, result published either way",
-        "risks": "contract: none; dependency: long Vulkan server runs (~1h); concurrency: single lane only; state: ledger alpha continues, full-test run is candidate confirmation not selection",
-        "why": "H direction replicates dev+test30 (+30pp/+17pp pooled 17g/3l) but n=30 cannot carry adoption; full test settles it publicly."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "73eb1d499b840c06f2244a2fe5519fd47031ea4104e5865db3803160a05a1632",
-      "status": "in_progress",
-      "task_id": "forgebench-fullgsm",
-      "timestamp": 1796988784.07476,
-      "timestamp_str": "2026-12-11 14:33:04",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:pm",
-      "checklists": "passed",
-      "description": "[2/2] Full GSM8K test adoption: 1.5B 699/1319 (53.0%) vs 0.5B 323/1319 (24.5%), +28.5pp p=1.3e-72 gain_candidate; probe-error isolation shipped",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "forgebench-fullgsm",
-      "timestamp": 1796997862.40098,
-      "timestamp_str": "2026-12-11 17:04:22",
-      "workspaces": [
-        {
-          "name": "forgebench",
-          "path": "projects/forgebench"
-        }
-      ]
-    },
     {
       "agent": "opencode:pm",
       "delivery": {
@@ -382,22 +122,338 @@
       "timestamp_str": "2026-12-11 17:35:42"
     },
     {
-      "agent": "opencode:pm",
-      "description": "[1/2] Plan: train Qwen2.5-1.5B LoRA (single-format verified traces x300, 1 epoch CPU) on incumbent lane; bake-off dev30/test30 vs 1.5B base",
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 dose blocked by host instability: r1 exited 1 at step 20/77 with no traceback; r2, r4, r5 and a detached run hung at or after model load (idle at 6.2GB); Python ML imports and Get-PhysicalDisk now exceed 60-180s; Kernel-Power 566 Modern Standby transitions coincide with the deaths",
       "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Steps/sec measured before scaling; merged GGUF judged by unchanged ForgeBench loop; negative result closes single-format SFT at 1.5B honestly.",
-        "mitigation": "Limit 300 single-format examples, lr 1e-4, save adapter; dev30 gate before any test spend; probe isolation in place",
-        "risks": "contract: none; dependency: HF download ~3GB + CPU training ~1h; concurrency: training CPU-only, bench lane sequential after; state: ledger alpha, test30 one-shot only if dev wins",
-        "why": "0.5B LoRA falsified but 1.5B is now incumbent parent with headroom (dev 21/30, test 13/30); single-format-only training (calc dilution suspected in v1) is the cleanest H2 test at viable scale."
+      "handoff": {
+        "evidence": ".aikit/jobs/job-1797081839-13692.log, runs/ft15-630-run.out.log, Kernel-Power event 566",
+        "failed": "630 training on this host state",
+        "next": "retry the clean 630 dose after a host reboot and disk health check, then convert, qualify dev30 and bake off vs H 21/30",
+        "open": "7B parent network-blocked",
+        "state": "no adapter saved, runs/train-single630.jsonl is clean and the driver has keep-awake plus import markers"
       },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "3dbc745cff0fddef73dbd16e9ef12f28942ad0a53efeb45306f3ce77f2f9f97e",
+      "phase": "implementation",
+      "phase_num": 3,
       "status": "in_progress",
       "task_id": "forgebench-train15",
-      "timestamp": 1796999748.31681,
-      "timestamp_str": "2026-12-11 17:35:48",
+      "timestamp": 1797110993.84923,
+      "timestamp_str": "2026-12-13 00:29:53",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "Training checkpoint/resume added: save_every=N writes an atomic checkpoint.pt (LoRA weights + AdamW state + step + epoch + shuffle order + RNG), resume=True continues the same epoch, defaults off. 33 tests pass (3 new). Driver set to save_every=10, resume=True. update-kb and gates blocked by host I/O stalls (5-minute timeout).",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "forgebench/training.py, tests/test_training_checkpoint.py, runs/train15_fast_630.py",
+        "failed": "update-kb timed out at 300s",
+        "next": "after a host reboot run aikit update-kb and aikit check forgebench then launch runs/train15_fast_630.py which resumes from runs/ft15-fast-630/checkpoint.pt",
+        "open": "630 training and dev30 evaluation",
+        "state": "code and tests done, no adapter produced, host storage and WMI stalled"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797113747.58542,
+      "timestamp_str": "2026-12-13 01:15:47",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 resumable run live after host recovery: PID 18288, step 2/77 (loss 0.517 then 0.579, ~85 s/step on 4 threads), encoded 616 skipped 14, save_every=10 to runs/ft15-fast-630/checkpoint.pt, keep-awake active",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/ft15-630-run.out.log, runs/train15_fast_630.py, tests/test_training_checkpoint.py",
+        "failed": "prior host stalls and the 660 dev leak",
+        "next": "verify the step-10 checkpoint then on completion convert adapter-ep1 to GGUF and bake off dev30 vs H 21/30",
+        "open": "7B parent network-blocked",
+        "state": "training live at step 2/77, no checkpoint yet"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797147913.26988,
+      "timestamp_str": "2026-12-13 10:45:13",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 run relaunched outside the T3 job object via WMI (cmd 26188, python 21188), step 1/77 loss 0.517 at 209s, save_every=5 and keep-awake; the prior run died at step 3 when the turn ended, with no Python crash event or traceback",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/run_ft15_630.cmd, runs/ft15-630-run.out.log, forgebench/training.py",
+        "failed": "job-object termination at turn end, staged 660 dev leak, earlier host stalls",
+        "next": "check the step-5 checkpoint and progress then on completion convert adapter-ep1 to GGUF and bake off dev30 vs H 21/30",
+        "open": "7B parent network-blocked",
+        "state": "training live at step 1/77 outside T3, no checkpoint yet"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797157273.17317,
+      "timestamp_str": "2026-12-13 13:21:13",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 run survived the turn boundary outside T3: step 14/77 loss 0.485, checkpoints written at steps 5 and 10 (423 MB), ~1.4 cores; the WMI launch fixed the job-object termination",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/ft15-630-run.out.log, runs/ft15-fast-630/checkpoint.pt, runs/run_ft15_630.cmd",
+        "failed": "prior job-object kills and host stalls",
+        "next": "on completion convert runs/ft15-fast-630/adapter-ep1 to GGUF and bake off dev30 vs H 21/30",
+        "open": "7B parent network-blocked",
+        "state": "training live at step 14/77 with resumable checkpoints"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797160147.10821,
+      "timestamp_str": "2026-12-13 14:09:07",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 run alive and past halfway: step 33/77 loss 0.296, checkpoint at step 30 (423 MB), ~150 s/step under current host load; WMI transport still holding",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/ft15-630-run.out.log, runs/ft15-fast-630/checkpoint.pt",
+        "failed": "prior job-object kills and host stalls",
+        "next": "on completion convert runs/ft15-fast-630/adapter-ep1 to GGUF and bake off dev30 vs H 21/30",
+        "open": "7B parent network-blocked",
+        "state": "training live at step 33/77 with checkpoints every 5 steps"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797164549.46976,
+      "timestamp_str": "2026-12-13 15:22:29",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 run at step 49/77 loss 0.474, checkpoint at step 45 (423 MB), alive across five turns; ~140 s/step under host load",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/ft15-630-run.out.log, runs/ft15-fast-630/checkpoint.pt",
+        "failed": "prior job-object kills and host stalls",
+        "next": "on completion convert runs/ft15-fast-630/adapter-ep1 to GGUF and bake off dev30 vs H 21/30",
+        "open": "7B parent network-blocked",
+        "state": "training 49/77 with checkpoints every 5 steps"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797166941.37968,
+      "timestamp_str": "2026-12-13 16:02:21",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "630 training complete: 77/77 steps, loss 0.517 -> 0.328, 14,339s, 616 encoded / 14 overlong skipped, adapter-ep1 and merged saved with save_every=5 checkpoints",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/ft15-fast-630/train-summary.json, runs/ft15-630-run.out.log",
+        "failed": "none in the final run",
+        "next": "convert adapter-ep1 to GGUF, qualify dev30 and bake off vs H 21/30",
+        "open": "dev30 evaluation and test30 decision",
+        "state": "adapter ready at runs/ft15-fast-630/adapter-ep1"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797171354.1655,
+      "timestamp_str": "2026-12-13 17:15:54",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "checklists": "passed",
+      "description": "[2/2] 630 dose evaluated: P 21/30 vs H 21/30, 0.0pp, 5 gains/5 losses, p=1.0, no_gain, test30 unspent; 5/5 gates pass (33 tests), code map refreshed; checkpoint/resume delivered and tested",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "docs/P0.md 630 addendum, results/P-ft15fast630-singleshot.json, runs/ft15-fast-630/train-summary.json, tests/test_training_checkpoint.py",
+        "failed": "staged 660 dev leak, prior job-object kills and host stalls",
+        "next": "commit the named files by name then close train15, commit delivery is not authorized because the host forbids unrequested commits",
+        "open": "7B parent network-blocked",
+        "state": "all work done in the working tree, 5/5 gates green, check exits 3 only on the uncommitted delivery"
+      },
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797171790.65118,
+      "timestamp_str": "2026-12-13 17:23:10",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "checklists": "passed",
+      "description": "Training lane improved and measured: 12 threads / no gradient checkpointing / batch 8 x accum 1 is 1.51x faster than the 4-thread checkpoint lane on 0.5B and 52-66 s/step at 7.9 GB on 1.5B; length bucketing cuts padded tokens 28.6%; max_steps pilot cap and the screen-first rule are documented; 34 tests pass and 5/5 gates pass",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "docs/USAGE.md training section, docs/P0.md 630 addendum, forgebench/training.py, runs/bench_train_lane.py",
+        "failed": "staged 660 dev leak, host job-object kills and standby stalls",
+        "next": "commit the named files by name then close train15, commit delivery is not authorized because the host forbids unrequested commits",
+        "open": "7B parent network-blocked",
+        "state": "630 dose null recorded, fast lane and pilot cap delivered, all work in the working tree"
+      },
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797172843.00282,
+      "timestamp_str": "2026-12-13 17:40:43",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "[1/2] Hard-example pilot: baseline the 1.5B base on train items 0-199, select failures plus 30% passes, train one fast-lane LoRA epoch with max_steps cap, then dev30 bake-off",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A cheap capability-targeted pilot (roughly 10 steps on the mined set) tests whether failure-focused SFT moves held-out dev30, instead of another multi-hour all-trace dose.",
+        "mitigation": "Mine only the train pool 0-199, exclude dev30 600-629 and test30, predeclare one epoch and the fast lane, gate the full dose on a dev win.",
+        "risks": "contract: new gitignored mined dataset, result schema unchanged; dependency: local 1.5B base server for mining; concurrency: single GPU inference lane, no training overlap; state: ledger alpha, dev30 selects, test30 one-shot.",
+        "why": "Both all-trace doses (300 and 630) were null and taught the FINAL format, not accuracy. Training on examples the base already passes dilutes the signal; target the failures instead."
+      },
+      "phase": "in_progress",
+      "phase_num": 2,
+      "plan_digest": "96036d1fcb1f49dbf09c307e16f7c68def6430b00f02d1583cff95c26047d3c8",
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797173995.83115,
+      "timestamp_str": "2026-12-13 17:59:55",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "description": "Hard-example pilot running: base 1.5B passed 116/200 on train items 0-199, 84 failures; mined 119 examples (84 fail + 35 pass), 0 dev/test overlap; the first no-checkpoint attempt OOM'd under shared memory, relaunched on the 12-thread checkpoint lane at step 1/15 loss 0.550",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "runs/train-hard200.manifest.json, runs/hard-pool-200-base.json, runs/ft15-hard200-run.out.log",
+        "failed": "no-checkpoint lane OOM under shared memory",
+        "next": "on pilot completion run conversion and the dev30 bake-off vs H 21/30 and pivot to 7B or verifier if the pilot is null",
+        "open": "pilot dev verdict and test30 decision",
+        "state": "15-step hard pilot live"
+      },
+      "phase": "implementation",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797175691.32366,
+      "timestamp_str": "2026-12-13 18:28:11",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "checklists": "passed",
+      "description": "[2/2] Hard-example screen complete and stopped: 84 base failures + 35 passes (119 examples, 0 dev/test overlap), step-5 adapter 19/30 vs 21/30 on dev30, -6.67pp, 4g/6l, p=0.75, no_gain; stopped at step 5/15 per the screen-first rule; 34 tests and 5/5 gates pass",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "docs/P0.md hard-example addendum, results/Q-hardstep5-singleshot.json, runs/train-hard200.manifest.json, forgebench/training.py",
+        "failed": "no-checkpoint lane OOM, staged 660 dev leak, host job-object kills",
+        "next": "commit the named files by name then close train15, commit delivery is not authorized because the host forbids unrequested commits",
+        "open": "7B parent network-blocked and verifier/repair untested",
+        "state": "630 all-trace dose null and hard-example screen null, fast lane and checkpoint screening delivered, all work in the working tree"
+      },
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797177604.95983,
+      "timestamp_str": "2026-12-13 19:00:04",
+      "workspaces": [
+        {
+          "name": "forgebench",
+          "path": "projects/forgebench"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3-forgebench",
+      "checklists": "passed",
+      "description": "Trainer fixed as a first-class command: forgebench train with lane flags (threads, batch/accum, dtype, attn, device cpu|dml|cuda, gradient checkpointing, bucket-by-length, save-every, resume, max-steps, merge-model); checkpoint/resume and device-safe saves; 36 tests pass, 5/5 gates, and a 2-example one-step CLI smoke saved adapter-ep1 with no merged copy",
+      "files_affected": [],
+      "handoff": {
+        "evidence": "forgebench/__main__.py, forgebench/training.py, tests/test_cli_train.py, docs/USAGE.md, reports/combined/forgebench-gpu-training-2026-12-13.md",
+        "failed": "DML gather/scatter and 1.5B DML hang, /dev/kfd missing",
+        "next": "commit the named files by name then close train15, commit delivery is not authorized because the host forbids unrequested commits",
+        "open": "install AMD ROCm WSL driver then run --device cuda",
+        "state": "trainer CLI delivered, 630 and hard-screen nulls recorded, GPU blocked on the AMD WSL driver"
+      },
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "forgebench-train15",
+      "timestamp": 1797184236.7487,
+      "timestamp_str": "2026-12-13 20:50:36",
       "workspaces": [
         {
           "name": "forgebench",

@@ -15,7 +15,7 @@ Lightning-fast public reasoning and coding benchmark for model edits: apply an e
 ```bash
 python -m unittest discover -s tests
 ```
-- **Fast loop**: `python -m forgebench run --slice <items.jsonl> --spec <spec.json> --baseline <outcomes.json> --ledger runs/ledger.jsonl --out runs/result.json` — Gate-0 validation, stage-1 screen with floor kill, then the full slice under a 55 s watchdog (60 s hard cap). `python -m forgebench qualify|baseline|bakeoff|fetch|board|ledger` are the other commands; see `docs/USAGE.md`.
+- **Fast loop**: `python -m forgebench run --slice <items.jsonl> --spec <spec.json> --baseline <outcomes.json> --ledger runs/ledger.jsonl --out runs/result.json` — Gate-0 validation, stage-1 screen with floor kill, then the full slice under a 55 s watchdog (60 s hard cap). `python -m forgebench qualify|baseline|bakeoff|fetch|board|ledger|train` are the other commands; see `docs/USAGE.md`.
 
 ### 🛠️ AIKit Commands (run from the AIKit folder)
 | Role | Command |

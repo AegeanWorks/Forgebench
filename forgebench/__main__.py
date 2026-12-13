@@ -1,4 +1,4 @@
-"""ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger."""
+"""ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train."""
 import argparse
 import json
 import sys
@@ -10,6 +10,7 @@ from .board import build_board
 from .ledger import Ledger
 from .qualify import qualify_slice
 from .runner import run_baseline, run_candidate
+from .training import train_lora
 from .slice import fetch_slice, load_items, slice_hash
 from .spec import EditSpec
 
@@ -36,18 +37,36 @@ def cmd_qualify(args):
     return 0 if report["qualified"] else 3
 
 
+def _concurrency_error(concurrency, tools, repair_rounds, majority_k=1):
+    if concurrency < 1:
+        return "concurrency must be >= 1"
+    if concurrency > 1 and (tools or repair_rounds > 0 or majority_k > 1):
+        return ("concurrency > 1 is only valid for single-shot runs "
+                "(tools off, repair-rounds 0, majority_k<=1)")
+    return None
+
+
 def cmd_baseline(args):
+    err = _concurrency_error(args.concurrency, args.tools, args.repair_rounds)
+    if err:
+        print("forgebench: error: " + err, file=sys.stderr)
+        return 2
     items = load_items(args.slice)
     backend = make_backend(args)
     outcomes, meta = run_baseline(
         backend, items, budget_s=args.budget_s, per_item_timeout_s=args.per_item_timeout_s,
-        tools=args.tools, repair_rounds=args.repair_rounds)
+        tools=args.tools, repair_rounds=args.repair_rounds,
+        concurrency=args.concurrency)
     _emit({"outcomes": outcomes, "meta": meta, "slice_hash": slice_hash(items),
            "tier": backend.tier, "backend_model": backend.model}, args.out)
     return 0
 
 
 def cmd_run(args):
+    err = _concurrency_error(args.concurrency, args.tools, args.repair_rounds)
+    if err:
+        print("forgebench: error: " + err, file=sys.stderr)
+        return 2
     items = load_items(args.slice)
     spec_data = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
     spec = EditSpec.from_dict(spec_data)
@@ -57,6 +76,7 @@ def cmd_run(args):
         spec, backend, items, load_outcomes(args.baseline), ledger,
         budget_s=args.budget_s, stage1_n=args.stage1_n, per_item_timeout_s=args.per_item_timeout_s,
         tools=args.tools, repair_rounds=args.repair_rounds,
+        concurrency=args.concurrency,
         slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice)})
     _emit(result, args.out)
     return 0 if result["verdict"] != "gate0_reject" else 2
@@ -81,16 +101,26 @@ def cmd_bakeoff(args):
         extra = ""
         if entry.get("exemplars_file"):
             extra = "Examples:\n" + Path(entry["exemplars_file"]).read_text(encoding="utf-8-sig")
+        entry_tools = bool(entry.get("tools", False))
+        entry_repairs = int(entry.get("repair_rounds", 0))
+        entry_majority = int(entry.get("majority_k", 1))
+        entry_concurrency = int(entry.get("concurrency", args.concurrency))
+        err = _concurrency_error(entry_concurrency, entry_tools, entry_repairs,
+                                 entry_majority)
+        if err:
+            print("forgebench: error: " + entry["name"] + ": " + err, file=sys.stderr)
+            return 2
         result = run_candidate(
             spec, backend, items, baseline, ledger,
             budget_s=args.budget_s, stage1_n=args.stage1_n,
             per_item_timeout_s=float(entry.get("per_item_timeout_s", 20.0)),
-            tools=bool(entry.get("tools", False)),
-            repair_rounds=int(entry.get("repair_rounds", 0)),
+            tools=entry_tools,
+            repair_rounds=entry_repairs,
+            concurrency=entry_concurrency,
             slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice),
                         "bakeoff": True},
             system_extra=extra,
-            majority_k=int(entry.get("majority_k", 1)),
+            majority_k=entry_majority,
             temperature=float(entry.get("temperature", 0.8)))
         path = out_dir / (entry["name"] + ".json")
         path.write_text(json.dumps(result, indent=1, sort_keys=True), encoding="utf-8")
@@ -124,6 +154,26 @@ def cmd_ledger(args):
     return 0
 
 
+def cmd_train(args):
+    for label, path in (("--model", args.model), ("--data", args.data)):
+        if not Path(path).exists():
+            print(f"error: {label} {path} not found\nWhy: training needs a local model directory and a JSONL data file.\n"
+                  f"Fix: pass an existing path for {label}.", file=sys.stderr)
+            return 2
+    summary = train_lora(
+        args.model, args.data, args.out,
+        epochs=args.epochs, lr=args.lr, batch_size=args.batch_size,
+        max_len=args.max_len, limit=args.limit, seed=args.seed,
+        log_every=args.log_every, grad_accum=args.grad_accum,
+        dtype_name=args.dtype, gradient_checkpointing=args.gradient_checkpointing,
+        threads=args.threads, attn_implementation=args.attn, device=args.device,
+        save_every=args.save_every, resume=args.resume,
+        bucket_by_length=args.bucket_by_length, max_steps=args.max_steps,
+        merge_model=args.merge_model)
+    _emit(summary, None)
+    return 0
+
+
 def _emit(payload, out):
     text = json.dumps(payload, indent=1, sort_keys=True)
     if out:
@@ -147,6 +197,8 @@ def build_parser():
     def run_args(p):
         p.add_argument("--tools", action="store_true")
         p.add_argument("--repair-rounds", type=int, default=0)
+        p.add_argument("--concurrency", type=int, default=1,
+                       help="parallel single-shot requests (default 1 = sequential)")
 
     p = sub.add_parser("qualify"); backend_args(p)
     p.add_argument("--slice", required=True); p.add_argument("--baseline")
@@ -182,6 +234,37 @@ def build_parser():
 
     p = sub.add_parser("ledger")
     p.add_argument("--path", required=True); p.set_defaults(fn=cmd_ledger)
+
+    p = sub.add_parser("train")
+    p.add_argument("--model", required=True)
+    p.add_argument("--data", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--epochs", type=int, default=1)
+    p.add_argument("--lr", type=float, default=1e-4)
+    p.add_argument("--batch-size", type=int, default=2)
+    p.add_argument("--grad-accum", type=int, default=4)
+    p.add_argument("--max-len", type=int, default=320)
+    p.add_argument("--limit", type=int, default=0,
+                   help="examples to use; 0 = all")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--log-every", type=int, default=10)
+    p.add_argument("--dtype", choices=["fp32", "bf16", "fp16"], default="fp32")
+    p.add_argument("--gradient-checkpointing",
+                   action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--threads", type=int, default=12)
+    p.add_argument("--attn", choices=["sdpa", "eager"], default="sdpa")
+    p.add_argument("--device", choices=["cpu", "dml", "cuda"], default="cpu",
+                   help="dml is experimental and slower for this model")
+    p.add_argument("--save-every", type=int, default=5)
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--bucket-by-length",
+                   action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--max-steps", type=int, default=0,
+                   help="stop after N optimizer steps; 0 = full epochs")
+    p.add_argument("--merge-model",
+                   action=argparse.BooleanOptionalAction, default=True,
+                   help="write the merged fp32 copy; skip with --no-merge-model")
+    p.set_defaults(fn=cmd_train)
     return parser
 
 

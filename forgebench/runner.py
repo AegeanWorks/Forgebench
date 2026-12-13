@@ -1,5 +1,6 @@
 """Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap."""
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from .backend import BackendError, calc_reply
 from .grade import extract_final, grade_code, grade_reasoning, last_number
@@ -117,6 +118,11 @@ def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, maj
     return texts[0][1], len(texts)
 
 
+def _chunks(items, size):
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+
+
 def screen_order(items):
     """Deterministic family-interleaved order for a stratified stage 1."""
     by_family = {}
@@ -133,8 +139,13 @@ def screen_order(items):
 def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                   budget_s=55.0, stage1_n=30, per_item_timeout_s=20.0,
                   tools=False, repair_rounds=0, slice_meta=None, system_extra="",
-                  majority_k=1, temperature=0.8):
+                  majority_k=1, temperature=0.8, concurrency=1):
     """Run one candidate end to end. Returns the result dict (also ledgered)."""
+    if concurrency < 1:
+        raise ValueError("concurrency must be >= 1")
+    if concurrency > 1 and (tools or repair_rounds > 0 or (majority_k and majority_k > 1)):
+        raise ValueError("concurrency > 1 is only valid for single-shot runs "
+                         "(tools off, repair_rounds=0, majority_k<=1)")
     started = time.monotonic()
     deadline = started + budget_s
     slice_meta = slice_meta or {}
@@ -161,17 +172,47 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
     verdict = "complete"
     reason = ""
     try:
-        for idx, item in enumerate(ordered):
-            row = grade_item(backend, item, tools, repair_rounds,
-                             deadline, per_item_timeout_s, system_extra,
-                             majority_k=majority_k, temperature=temperature)
-            outcomes[item["id"]] = row["passed"]
-            rows.append(row)
-            if idx + 1 == stage1_n and baseline_outcomes:
-                if _stage1_kill(rows, baseline_outcomes):
-                    verdict = "SCREEN_INCOMPLETE"
-                    reason = "stage-1 floor kill (resolvable family loss)"
-                    break
+        if concurrency <= 1:
+            for idx, item in enumerate(ordered):
+                row = grade_item(backend, item, tools, repair_rounds,
+                                 deadline, per_item_timeout_s, system_extra,
+                                 majority_k=majority_k, temperature=temperature)
+                outcomes[item["id"]] = row["passed"]
+                rows.append(row)
+                if idx + 1 == stage1_n and baseline_outcomes:
+                    if _stage1_kill(rows, baseline_outcomes):
+                        verdict = "SCREEN_INCOMPLETE"
+                        reason = "stage-1 floor kill (resolvable family loss)"
+                        break
+        else:
+            stage1_checked = False
+            with ThreadPoolExecutor(max_workers=concurrency) as pool:
+                for chunk in _chunks(ordered, concurrency):
+                    futures = [
+                        pool.submit(grade_item, backend, item, tools, repair_rounds,
+                                    deadline, per_item_timeout_s, system_extra,
+                                    majority_k=majority_k, temperature=temperature)
+                        for item in chunk]
+                    deadline_exc = None
+                    for item, future in zip(chunk, futures):
+                        try:
+                            row = future.result()
+                        except DeadlineExceeded as exc:
+                            deadline_exc = exc
+                            continue
+                        outcomes[item["id"]] = row["passed"]
+                        rows.append(row)
+                    if deadline_exc is not None:
+                        verdict = "SCREEN_INCOMPLETE"
+                        reason = type(deadline_exc).__name__ + ": " + str(deadline_exc)
+                        break
+                    if (not stage1_checked and baseline_outcomes
+                            and len(rows) >= stage1_n):
+                        stage1_checked = True
+                        if _stage1_kill(rows[:stage1_n], baseline_outcomes):
+                            verdict = "SCREEN_INCOMPLETE"
+                            reason = "stage-1 floor kill (resolvable family loss)"
+                            break
     except DeadlineExceeded as exc:
         verdict = "SCREEN_INCOMPLETE"
         reason = type(exc).__name__ + ": " + str(exc)
@@ -229,19 +270,49 @@ def _median(values):
 
 
 def run_baseline(backend, items, *, budget_s=600.0, per_item_timeout_s=30.0,
-                 tools=False, repair_rounds=0):
+                 tools=False, repair_rounds=0, concurrency=1):
     """Probe the parent on a slice; returns (outcomes, meta). Baseline runs
     are one-time qualification work, outside the per-candidate 60 s clock."""
-    deadline = time.monotonic() + budget_s
+    if concurrency < 1:
+        raise ValueError("concurrency must be >= 1")
+    if concurrency > 1 and (tools or repair_rounds > 0):
+        raise ValueError("concurrency > 1 is only valid for single-shot runs "
+                         "(tools off, repair_rounds=0)")
+    started = time.monotonic()
+    deadline = started + budget_s
     outcomes = {}
     rows = []
-    for item in screen_order(items):
-        row = grade_item(backend, item, tools, repair_rounds,
-                         deadline, per_item_timeout_s)
-        outcomes[item["id"]] = row["passed"]
-        rows.append(row)
+    ordered = screen_order(items)
+    if concurrency <= 1:
+        for item in ordered:
+            row = grade_item(backend, item, tools, repair_rounds,
+                             deadline, per_item_timeout_s)
+            outcomes[item["id"]] = row["passed"]
+            rows.append(row)
+    else:
+        deadline_exc = None
+        with ThreadPoolExecutor(max_workers=concurrency) as pool:
+            for chunk in _chunks(ordered, concurrency):
+                futures = [
+                    pool.submit(grade_item, backend, item, tools, repair_rounds,
+                                deadline, per_item_timeout_s)
+                    for item in chunk]
+                for item, future in zip(chunk, futures):
+                    try:
+                        row = future.result()
+                    except DeadlineExceeded as exc:
+                        deadline_exc = exc
+                        break
+                    outcomes[item["id"]] = row["passed"]
+                    rows.append(row)
+                if deadline_exc is not None:
+                    break
+        if deadline_exc is not None:
+            raise deadline_exc
     errors = [r["id"] for r in rows if r.get("error")]
-    meta = {"median_item_ms": _median([r["ms"] for r in rows]),
-            "items_per_s": round(len(rows) / max(0.001, budget_s), 4),
+    elapsed_s = round(time.monotonic() - started, 3)
+    meta = {"elapsed_s": elapsed_s,
+            "median_item_ms": _median([r["ms"] for r in rows]),
+            "items_per_s": round(len(rows) / max(0.001, elapsed_s), 4),
             "probe_errors": len(errors), "probe_error_ids": errors[:50]}
     return outcomes, meta

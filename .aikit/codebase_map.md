@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `19`
-- **Total Classes**: `18`
-- **Total Top-Level Functions**: `58`
-- **Total Class Methods**: `41`
-- **Total Source Lines**: `1602`
+- **Total Python Modules**: `24`
+- **Total Classes**: `24`
+- **Total Top-Level Functions**: `69`
+- **Total Class Methods**: `56`
+- **Total Source Lines**: `2065`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`19` module(s))
+- **Indexed**: python (`24` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -38,20 +38,22 @@
 ---
 
 ### [`forgebench/__main__.py`](forgebench/__main__.py)
-> *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger.*
+> *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train.*
 
-**Size**: `194` lines
+**Size**: `277` lines
 
 **Functions:**
 - `def make_backend(args)`
 - `def load_outcomes(path)`
 - `def cmd_qualify(args)`
+- `def _concurrency_error(concurrency, tools, repair_rounds, majority_k)`
 - `def cmd_baseline(args)`
 - `def cmd_run(args)`
 - `def cmd_bakeoff(args)`
 - `def cmd_fetch(args)`
 - `def cmd_board(args)`
 - `def cmd_ledger(args)`
+- `def cmd_train(args)`
 - `def _emit(payload, out)`
 - `def build_parser()`
 - `def main(argv)`
@@ -133,7 +135,7 @@
 ### [`forgebench/runner.py`](forgebench/runner.py)
 > *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
 
-**Size**: `247` lines
+**Size**: `318` lines
 
 **Classes:**
 - `class DeadlineExceeded`
@@ -143,11 +145,12 @@
 - `def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, temperature)` - *One item, optional CALC tool rounds and code repair rounds.*
 - `def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, majority_k, temperature)`
 - `def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, majority_k, temperature)` - *Self-consistency: sample until one answer clinches a majority.*
+- `def _chunks(items, size)`
 - `def screen_order(items)` - *Deterministic family-interleaved order for a stratified stage 1.*
-- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta, system_extra, majority_k, temperature)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
+- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta, system_extra, majority_k, temperature, concurrency)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
 - `def _stage1_kill(rows, baseline)` - *Resolvable-loss floor: >=3 net losses in one family (ADR-126 spirit).*
 - `def _median(values)`
-- `def run_baseline(backend, items, *, budget_s, per_item_timeout_s, tools, repair_rounds)` - *Probe the parent on a slice; returns (outcomes, meta). Baseline runs*
+- `def run_baseline(backend, items, *, budget_s, per_item_timeout_s, tools, repair_rounds, concurrency)` - *Probe the parent on a slice; returns (outcomes, meta). Baseline runs*
 
 ---
 
@@ -219,13 +222,20 @@
 ### [`forgebench/training.py`](forgebench/training.py)
 > *LoRA training loop for gain-wave candidates (async, offline).*
 
-**Size**: `122` lines
+**Size**: `259` lines
 
 **Functions:**
 - `def load_examples(path)`
 - `def encode_all(tokenizer, examples, max_len)`
-- `def make_batch(encoded_slice, pad_id)`
-- `def train_lora(model_path, examples_path, out_dir, *, epochs, lr, batch_size, max_len, limit, seed, log_every, grad_accum, dtype_name, gradient_checkpointing, threads)`
+- `def _should_save(step, save_every)`
+- `def _window_starts(total, eff_batch, start)`
+- `def _bucket_order(order, encoded)` - *Sort a shuffled order by sequence length to cut padding.*
+- `def _checkpoint_file(out_dir)`
+- `def _to_cpu(value)`
+- `def _save_checkpoint(path, payload)`
+- `def _load_checkpoint(path)`
+- `def make_batch(encoded_slice, pad_id, device)`
+- `def train_lora(model_path, examples_path, out_dir, *, epochs, lr, batch_size, max_len, limit, seed, log_every, grad_accum, dtype_name, gradient_checkpointing, threads, attn_implementation, device, save_every, resume, bucket_by_length, max_steps, merge_model)`
 
 ---
 
@@ -233,6 +243,47 @@
 > *Project-owned UI inventory: one `kind|name|locator` line per control.*
 
 **Size**: `6` lines
+
+---
+
+### [`tests/test_bucket_order.py`](tests/test_bucket_order.py)
+**Size**: `10` lines
+
+**Classes:**
+- `class BucketOrderTests`
+  - Method `.test_sorts_by_length()`
+
+---
+
+### [`tests/test_cli_train.py`](tests/test_cli_train.py)
+**Size**: `31` lines
+
+**Classes:**
+- `class TrainCliTests`
+  - Method `.test_defaults()`
+  - Method `.test_flags()`
+
+---
+
+### [`tests/test_concurrency.py`](tests/test_concurrency.py)
+> *Concurrency: single-shot parallel runs must match the sequential path.*
+
+**Size**: `84` lines
+
+**Classes:**
+- `class SlowBackend`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+- `class ConcurrencyTests`
+  - Method `.setUp()`
+  - Method `.test_baseline_outcomes_match()`
+  - Method `.test_candidate_outcomes_match()`
+  - Method `.test_stage1_kill_across_chunks()`
+  - Method `.test_baseline_deadline_raises_in_both_paths()`
+  - Method `.test_invalid_combinations_raise()`
+  - Method `.test_cli_rejects_invalid_concurrency()`
+
+**Functions:**
+- `def spec(name)`
 
 ---
 
@@ -298,6 +349,15 @@
 
 ---
 
+### [`tests/test_train_cli_guard.py`](tests/test_train_cli_guard.py)
+**Size**: `22` lines
+
+**Classes:**
+- `class TrainCliGuardTest`
+  - Method `.test_missing_model_is_rejected_with_why_and_fix()`
+
+---
+
 ### [`tests/test_train_data.py`](tests/test_train_data.py)
 > *Gain-wave data builder tests.*
 
@@ -309,5 +369,16 @@
   - Method `.test_build_single_and_calc()`
   - Method `.test_decontaminate()`
   - Method `.test_encode_example_stub_tokenizer()`
+
+---
+
+### [`tests/test_training_checkpoint.py`](tests/test_training_checkpoint.py)
+**Size**: `25` lines
+
+**Classes:**
+- `class TrainingCheckpointTests`
+  - Method `.test_save_boundaries()`
+  - Method `.test_window_starts()`
+  - Method `.test_checkpoint_filename()`
 
 ---

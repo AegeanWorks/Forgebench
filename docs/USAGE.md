@@ -56,3 +56,51 @@ starts when the spec is handed to the loop).
 - Divisions: `single-shot` (standard public protocol) and
   `tool-assisted` (`--tools` CALC rounds and/or `--repair-rounds` code
   test-feedback loops). Never mixed in one score.
+
+## Speed options
+
+- `--concurrency N` (default 1) parallelizes **single-shot** `baseline`, `run` and
+  `bakeoff` requests. It is rejected for tool-assisted (`--tools`, `--repair-rounds`)
+  and sampled-majority runs, which stay sequential. The server must expose enough
+  slots (for llama.cpp, start it with `-np N`).
+- `train_lora` defaults to `attn_implementation="sdpa"` and omits the padding
+  attention mask. For right-padded causal LM the loss is unchanged (measured
+  bit-identical); this is the fast CPU lane. `device` also accepts `"dml"`.
+
+
+## Training speed and screening
+
+Train a LoRA adapter as a first-class command (one epoch, fast lane, resumable checkpoints):
+
+```bash
+python -m forgebench train --model runs/model15-base --data runs/train-single630.jsonl \
+  --out runs/ft15-fast-630 --threads 12 --bucket-by-length --save-every 5 --no-merge-model
+```
+
+The defaults are the memory-safe lane (batch 2 x grad-accum 4, gradient checkpointing on).
+`--no-gradient-checkpointing --batch-size 8 --grad-accum 1` is faster when memory allows.
+`--max-steps N` is the pilot cap (still saves `adapter-ep1`); `--resume` continues from
+`checkpoint.pt`; `--no-merge-model` skips the multi-GB fp32 copy when only the adapter is
+needed. `--device dml` is experimental and slower for this model; use `cpu` (or `cuda` once a
+ROCm driver is available).
+
+Measured on this host (i5-14400F, 32 GB, CPU-only; `runs/bench_train_lane.py`):
+
+| lane | 0.5B step (8 examples) | 1.5B step |
+|---|---|---|
+| 4 threads, gradient checkpointing, batch 2 x accum 4 (old) | 31.4 s | ~150 s |
+| 8 threads, gradient checkpointing, batch 2 x accum 4 | 27.1 s | - |
+| 8 threads, no checkpointing, batch 8 x accum 1 | 27.0 s | - |
+| **12 threads, no checkpointing, batch 8 x accum 1** | **20.8 s** | **52-66 s** |
+| length-bucketed batches | 28.6% fewer padded tokens | - |
+
+Recommended lane: `threads=12, batch_size=8, grad_accum=1,
+gradient_checkpointing=False, bucket_by_length=True, save_every=5`. The 1.5B run uses
+about 7.9 GB RSS, so gradient checkpointing is unnecessary on a 32 GB host. `max_steps=N`
+stops after N optimizer steps and still saves `adapter-ep1`; use it for a pilot (for
+example 20 steps) before a full dose.
+
+Screening rule: a dev30 `no_gain` is a stop signal. Do not scale the same class or data
+volume next: the 300 -> 630 scale-up cost 2.5 h and produced another 0.0 pp null (both
+doses are recorded in `docs/P0.md`). A full dose needs a positive pilot signal or a new
+hypothesis; the data-volume axis is exhausted at this dose.
