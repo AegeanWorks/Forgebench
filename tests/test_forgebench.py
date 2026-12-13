@@ -111,6 +111,13 @@ class SliceTests(unittest.TestCase):
         self.assertEqual(len(slice_hash(items)), 16)
         self.assertEqual(distinctness(items)["unique_prompts"], 10)
 
+    def test_distinctness_repeated_missing_and_empty_prompts(self):
+        items = [{"prompt": "a"}, {"prompt": "a"}, {"prompt": "b"}, {}]
+        self.assertEqual(distinctness(items),
+                         {"n": 4, "unique_prompts": 3, "repeat_fraction": 0.25})
+        self.assertEqual(distinctness([]),
+                         {"n": 0, "unique_prompts": 0, "repeat_fraction": 1.0})
+
 
 class RunnerTests(unittest.TestCase):
     def setUp(self):

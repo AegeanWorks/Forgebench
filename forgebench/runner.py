@@ -1,6 +1,6 @@
 """Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap."""
 import time
-from collections import deque
+from collections import defaultdict, deque
 
 from .backend import BackendError, calc_reply
 from .grade import extract_final, grade_code, grade_reasoning, last_number
@@ -120,9 +120,9 @@ def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, maj
 
 def screen_order(items):
     """Deterministic family-interleaved order for a stratified stage 1."""
-    by_family = {}
+    by_family = defaultdict(deque)
     for item in items:
-        by_family.setdefault(item.get("family", "?"), deque()).append(item)
+        by_family[item.get("family", "?")].append(item)
     ordered = []
     active = [by_family[fam] for fam in sorted(by_family)]
     while active:

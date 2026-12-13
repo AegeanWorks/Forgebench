@@ -31,8 +31,9 @@ def slice_hash(items):
 def distinctness(items):
     """Prompt-distinctness audit (Anvil repeat guard)."""
     prompts = [i.get("prompt", "") for i in items]
-    return {"n": len(items), "unique_prompts": len(set(prompts)),
-            "repeat_fraction": round(1.0 - len(set(prompts)) / max(1, len(prompts)), 4)}
+    unique_prompts = len(set(prompts))
+    return {"n": len(items), "unique_prompts": unique_prompts,
+            "repeat_fraction": round(1.0 - unique_prompts / max(1, len(prompts)), 4)}
 
 
 def headroom_audit(items, outcomes):
