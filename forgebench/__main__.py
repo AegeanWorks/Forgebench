@@ -70,6 +70,7 @@ def cmd_bakeoff(args):
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     summaries = []
+    digest = None
     for entry in config:
         kind = entry.get("backend_kind", "fake")
         if kind == "fake":
@@ -81,13 +82,15 @@ def cmd_bakeoff(args):
         extra = ""
         if entry.get("exemplars_file"):
             extra = "Examples:\n" + Path(entry["exemplars_file"]).read_text(encoding="utf-8-sig")
+        if digest is None:
+            digest = slice_hash(items)
         result = run_candidate(
             spec, backend, items, baseline, ledger,
             budget_s=args.budget_s, stage1_n=args.stage1_n,
             per_item_timeout_s=float(entry.get("per_item_timeout_s", 20.0)),
             tools=bool(entry.get("tools", False)),
             repair_rounds=int(entry.get("repair_rounds", 0)),
-            slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice),
+            slice_meta={"slice_hash": digest, "slice": str(args.slice),
                         "bakeoff": True},
             system_extra=extra,
             majority_k=int(entry.get("majority_k", 1)),
