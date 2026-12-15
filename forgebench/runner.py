@@ -1,5 +1,6 @@
 """Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap."""
 import time
+from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 
 from .backend import BackendError, calc_reply
@@ -125,14 +126,18 @@ def _chunks(items, size):
 
 def screen_order(items):
     """Deterministic family-interleaved order for a stratified stage 1."""
-    by_family = {}
+    by_family = defaultdict(deque)
     for item in items:
-        by_family.setdefault(item.get("family", "?"), []).append(item)
+        by_family[item.get("family", "?")].append(item)
     ordered = []
-    while any(by_family.values()):
-        for fam in sorted(by_family):
-            if by_family[fam]:
-                ordered.append(by_family[fam].pop(0))
+    active = [by_family[fam] for fam in sorted(by_family)]
+    while active:
+        remaining = []
+        for family in active:
+            ordered.append(family.popleft())
+            if family:
+                remaining.append(family)
+        active = remaining
     return ordered
 
 

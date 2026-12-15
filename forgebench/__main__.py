@@ -90,6 +90,7 @@ def cmd_bakeoff(args):
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     summaries = []
+    digest = None
     for entry in config:
         kind = entry.get("backend_kind", "fake")
         if kind == "fake":
@@ -110,6 +111,8 @@ def cmd_bakeoff(args):
         if err:
             print("forgebench: error: " + entry["name"] + ": " + err, file=sys.stderr)
             return 2
+        if digest is None:
+            digest = slice_hash(items)
         result = run_candidate(
             spec, backend, items, baseline, ledger,
             budget_s=args.budget_s, stage1_n=args.stage1_n,
@@ -117,7 +120,7 @@ def cmd_bakeoff(args):
             tools=entry_tools,
             repair_rounds=entry_repairs,
             concurrency=entry_concurrency,
-            slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice),
+            slice_meta={"slice_hash": digest, "slice": str(args.slice),
                         "bakeoff": True},
             system_extra=extra,
             majority_k=entry_majority,
