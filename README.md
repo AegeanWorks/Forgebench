@@ -29,6 +29,7 @@ python -m unittest discover -s tests
 
 ```text
 forgebench/
+├── .github/                  <- Dependabot configuration
 ├── .gitattributes            <- LF line endings on every platform
 ├── .gitignore                <- transient AIKit state excluded
 ├── LICENSE                   <- Aegean License 1.1 (AL-1.1): free personal use

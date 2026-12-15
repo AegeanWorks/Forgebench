@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `24`
-- **Total Classes**: `24`
+- **Total Python Modules**: `25`
+- **Total Classes**: `25`
 - **Total Top-Level Functions**: `69`
-- **Total Class Methods**: `56`
-- **Total Source Lines**: `2065`
+- **Total Class Methods**: `61`
+- **Total Source Lines**: `2164`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`24` module(s))
+- **Indexed**: python (`25` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -40,7 +40,7 @@
 ### [`forgebench/__main__.py`](forgebench/__main__.py)
 > *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train.*
 
-**Size**: `277` lines
+**Size**: `280` lines
 
 **Functions:**
 - `def make_backend(args)`
@@ -135,7 +135,7 @@
 ### [`forgebench/runner.py`](forgebench/runner.py)
 > *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
 
-**Size**: `318` lines
+**Size**: `323` lines
 
 **Classes:**
 - `class DeadlineExceeded`
@@ -157,7 +157,7 @@
 ### [`forgebench/slice.py`](forgebench/slice.py)
 > *Public slice loading, pinning, audits, and fetching (stdlib only).*
 
-**Size**: `123` lines
+**Size**: `124` lines
 
 **Functions:**
 - `def load_items(path)`
@@ -194,7 +194,7 @@
 ### [`forgebench/stats.py`](forgebench/stats.py)
 > *Paired statistics: exact McNemar and Wilson intervals (stdlib only).*
 
-**Size**: `44` lines
+**Size**: `51` lines
 
 **Functions:**
 - `def mcnemar_exact(gains, losses)` - *Two-sided exact McNemar p-value from discordant pair counts.*
@@ -246,6 +246,17 @@
 
 ---
 
+### [`tests/test_bakeoff.py`](tests/test_bakeoff.py)
+> *Bakeoff integration tests.*
+
+**Size**: `40` lines
+
+**Classes:**
+- `class BakeoffTests`
+  - Method `.test_candidates_share_slice_hash_and_keep_results()`
+
+---
+
 ### [`tests/test_bucket_order.py`](tests/test_bucket_order.py)
 **Size**: `10` lines
 
@@ -290,12 +301,13 @@
 ### [`tests/test_forgebench.py`](tests/test_forgebench.py)
 > *ForgeBench v1 tests: pipeline, gates, stats, grading, tools, board.*
 
-**Size**: `167` lines
+**Size**: `210` lines
 
 **Classes:**
 - `class StatsTests`
   - Method `.test_mcnemar_known()`
   - Method `.test_compare()`
+  - Method `.test_mcnemar_matches_exact_binomial_sum()`
 - `class Gate0Tests`
   - Method `.test_q8_dose_power_of_two()`
   - Method `.test_channel_mismatch()`
@@ -309,8 +321,11 @@
   - Method `.test_alpha_budget()`
 - `class SliceTests`
   - Method `.test_fixture_hash_and_distinct()`
+  - Method `.test_distinctness_repeated_missing_and_empty_prompts()`
 - `class RunnerTests`
   - Method `.setUp()`
+  - Method `.test_screen_order_interleaves_sorted_families_until_exhausted()`
+  - Method `.test_screen_order_preserves_stage1_floor_and_ledger()`
   - Method `.test_gain_candidate_vs_wrong_baseline()`
   - Method `.test_stage1_kill_wrong_candidate()`
   - Method `.test_deadline_incomplete()`
