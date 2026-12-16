@@ -104,3 +104,23 @@ Screening rule: a dev30 `no_gain` is a stop signal. Do not scale the same class 
 volume next: the 300 -> 630 scale-up cost 2.5 h and produced another 0.0 pp null (both
 doses are recorded in `docs/P0.md`). A full dose needs a positive pilot signal or a new
 hypothesis; the data-volume axis is exhausted at this dose.
+
+## Search & preference harvesting (ADR-003)
+
+Two verified `tool-assisted` code search modes are built into `run`, `bakeoff`, and `harvest`
+(sequential only; `--concurrency > 1` is rejected):
+
+- **Entropy-triggered tree search** (`--entropy-branches N --entropy-threshold 0.8`):
+  requests `logprobs` on pass-1; if a code item fails, locates the peak-entropy token and
+  forks up to `N` top-logprob alternative continuations via `/completions`.
+- **Amnesiac frame-breaking repair** (`--repair-rounds 2 --amnesiac-repair`):
+  on repair round >= 2, drops prior broken assistant code from chat history and asks for a
+  fresh algorithm using only the problem statement and the runtime test error.
+- **Preference harvesting** (`forgebench harvest`): collects `(id, prompt, rejected, chosen, method)`
+  JSONL pairs from pass-1 failures rescued by entropy tree search and/or amnesiac repair:
+
+```bash
+python -m forgebench harvest --slice slices/mbpp-train-60.jsonl --out runs/pairs.jsonl \
+  --backend-kind http --base-url http://127.0.0.1:8280/v1 --model qwen2.5-coder-1.5b \
+  --entropy-branches 4 --repair-rounds 2 --amnesiac-repair
+```

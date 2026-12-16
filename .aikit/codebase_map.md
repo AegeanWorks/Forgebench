@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `25`
-- **Total Classes**: `25`
-- **Total Top-Level Functions**: `69`
-- **Total Class Methods**: `61`
-- **Total Source Lines**: `2164`
+- **Total Python Modules**: `27`
+- **Total Classes**: `28`
+- **Total Top-Level Functions**: `76`
+- **Total Class Methods**: `77`
+- **Total Source Lines**: `2679`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`25` module(s))
+- **Indexed**: python (`27` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -38,15 +38,15 @@
 ---
 
 ### [`forgebench/__main__.py`](forgebench/__main__.py)
-> *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train.*
+> *ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train / harvest.*
 
-**Size**: `280` lines
+**Size**: `330` lines
 
 **Functions:**
 - `def make_backend(args)`
 - `def load_outcomes(path)`
 - `def cmd_qualify(args)`
-- `def _concurrency_error(concurrency, tools, repair_rounds, majority_k)`
+- `def _concurrency_error(concurrency, tools, repair_rounds, majority_k, amnesiac_repair, entropy_branches)`
 - `def cmd_baseline(args)`
 - `def cmd_run(args)`
 - `def cmd_bakeoff(args)`
@@ -54,6 +54,7 @@
 - `def cmd_board(args)`
 - `def cmd_ledger(args)`
 - `def cmd_train(args)`
+- `def cmd_harvest(args)`
 - `def _emit(payload, out)`
 - `def build_parser()`
 - `def main(argv)`
@@ -63,7 +64,7 @@
 ### [`forgebench/backend.py`](forgebench/backend.py)
 > *Model backends: scripted fakes for pipeline tests, HTTP for real models.*
 
-**Size**: `106` lines
+**Size**: `146` lines
 
 **Classes:**
 - `class BackendError`
@@ -71,9 +72,14 @@
   - Method `.__init__(mode, model)`
   - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
   - Method `.tool_use_mode()`
+  - Method `.chat_with_logprobs(messages, max_tokens, timeout_s, item, temperature, top_logprobs)`
+  - Method `.complete(prompt, max_tokens, timeout_s, item, temperature)`
 - `class HttpBackend` - *OpenAI-compatible chat endpoint (e.g. a local llama.cpp server).*
   - Method `.__init__(base_url, model)`
+  - Method `._post(endpoint, payload_dict, timeout_s)`
   - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+  - Method `.chat_with_logprobs(messages, max_tokens, timeout_s, item, temperature, top_logprobs)`
+  - Method `.complete(prompt, max_tokens, timeout_s, item, temperature)`
 
 **Functions:**
 - `def calc_reply(text)` - *If text asks for CALC, return the tool reply text, else None.*
@@ -135,22 +141,37 @@
 ### [`forgebench/runner.py`](forgebench/runner.py)
 > *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
 
-**Size**: `323` lines
+**Size**: `344` lines
 
 **Classes:**
 - `class DeadlineExceeded`
 
 **Functions:**
 - `def build_messages(item, tools, system_extra)`
-- `def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, temperature)` - *One item, optional CALC tool rounds and code repair rounds.*
-- `def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, majority_k, temperature)`
+- `def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, temperature, amnesiac_repair)` - *One item, optional CALC tool rounds and code repair rounds.*
+- `def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra, majority_k, temperature, amnesiac_repair, entropy_branches, entropy_threshold)`
 - `def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, majority_k, temperature)` - *Self-consistency: sample until one answer clinches a majority.*
 - `def _chunks(items, size)`
 - `def screen_order(items)` - *Deterministic family-interleaved order for a stratified stage 1.*
-- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta, system_extra, majority_k, temperature, concurrency)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
+- `def run_candidate(spec, backend, items, baseline_outcomes, ledger, *, budget_s, stage1_n, per_item_timeout_s, tools, repair_rounds, slice_meta, system_extra, majority_k, temperature, concurrency, amnesiac_repair, entropy_branches, entropy_threshold)` - *Run one candidate end to end. Returns the result dict (also ledgered).*
 - `def _stage1_kill(rows, baseline)` - *Resolvable-loss floor: >=3 net losses in one family (ADR-126 spirit).*
 - `def _median(values)`
 - `def run_baseline(backend, items, *, budget_s, per_item_timeout_s, tools, repair_rounds, concurrency)` - *Probe the parent on a slice; returns (outcomes, meta). Baseline runs*
+
+---
+
+### [`forgebench/search.py`](forgebench/search.py)
+> *Entropy-triggered tree search, amnesiac repair prompts, and STaR/DPO harvesting.*
+
+**Size**: `229` lines
+
+**Functions:**
+- `def token_entropies(logprobs)` - *Shannon entropy per generated token from OpenAI-style logprobs['content'].*
+- `def choose_split(entropies, threshold)` - *Return highest-entropy token index meeting threshold, or None.*
+- `def branch_alternatives(token_rows, split_index, max_branches)` - *Return (prefix_before_split, [alternative_tokens]) at split_index.*
+- `def build_amnesiac_messages(item, err, system_extra)` - *Clean-context repair prompt: drops prior broken code, keeps only problem + runtime err.*
+- `def entropy_tree_ask(backend, item, messages, deadline, per_item_timeout_s, max_branches, threshold)` - *Pass-1 with logprobs; on code failure, fork top-k alternatives at peak entropy.*
+- `def harvest_pairs(backend, items, out_path, *, repair_rounds, amnesiac_repair, entropy_branches, entropy_threshold, budget_s, per_item_timeout_s)` - *Harvest (prompt, rejected, chosen) preference pairs from search/repair rescues.*
 
 ---
 
@@ -361,6 +382,29 @@
 - `class ProbeErrorTests`
   - Method `.test_item_error_isolated()`
   - Method `.test_candidate_error_isolated()`
+
+---
+
+### [`tests/test_search_and_harvest.py`](tests/test_search_and_harvest.py)
+> *Unit tests for entropy-triggered tree search, amnesiac repair, and STaR harvest.*
+
+**Size**: `175` lines
+
+**Classes:**
+- `class _ScriptedEntropyBackend`
+  - Method `.__init__(first_text, logprobs, completions)`
+  - Method `.chat_with_logprobs(messages, max_tokens, timeout_s, item, temperature, top_logprobs)`
+  - Method `.complete(prompt, max_tokens, timeout_s, item, temperature)`
+- `class _ScriptedAmnesiacBackend`
+  - Method `.__init__()`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+- `class SearchAndHarvestTests`
+  - Method `.test_token_entropies_and_split_selection()`
+  - Method `.test_entropy_tree_rescues_failed_pass1()`
+  - Method `.test_amnesiac_repair_drops_broken_code_on_round2()`
+  - Method `.test_build_amnesiac_messages_does_not_leak_ground_truth_tests()`
+  - Method `.test_concurrency_rejects_entropy_and_amnesiac()`
+  - Method `.test_harvest_writes_preference_pairs()`
 
 ---
 

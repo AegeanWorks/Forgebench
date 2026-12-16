@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .backend import BackendError, calc_reply
 from .grade import extract_final, grade_code, grade_reasoning, last_number
+from .search import build_amnesiac_messages, entropy_tree_ask
 from .spec import SpecError, validate_gate0
 from .stats import compare_outcomes
 
@@ -33,7 +34,8 @@ def build_messages(item, tools, system_extra=""):
             {"role": "user", "content": prompt}]
 
 
-def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra="", temperature=0.0):
+def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s,
+             system_extra="", temperature=0.0, amnesiac_repair=False):
     """One item, optional CALC tool rounds and code repair rounds."""
     messages = build_messages(item, tools, system_extra)
     tool_calls = 0
@@ -55,27 +57,39 @@ def ask_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, 
             passed, err = grade_code(item, text)
             if not passed:
                 repairs += 1
-                messages.append({"role": "assistant", "content": text})
-                messages.append({"role": "user",
-                                 "content": "Tests failed: " + err
-                                 + "\nFix the code and reply again."})
+                if amnesiac_repair and repairs >= 2:
+                    messages = build_amnesiac_messages(item, err, system_extra)
+                else:
+                    messages.append({"role": "assistant", "content": text})
+                    messages.append({"role": "user",
+                                     "content": "Tests failed: " + err
+                                     + "\nFix the code and reply again."})
                 continue
         return text, tool_calls, repairs
 
 
 def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s, system_extra="",
-               majority_k=1, temperature=0.8):
+               majority_k=1, temperature=0.8, amnesiac_repair=False,
+               entropy_branches=0, entropy_threshold=0.8):
     started = time.monotonic()
-    tool_calls, repairs, samples = 0, 0, 1
+    tool_calls, repairs, samples, branches = 0, 0, 1, 0
     try:
         if majority_k and majority_k > 1:
             text, samples = _majority_ask(
                 backend, item, deadline, per_item_timeout_s, system_extra,
                 majority_k, temperature)
+        elif entropy_branches and entropy_branches > 0 and item.get("kind") == "code":
+            messages = build_messages(item, tools, system_extra)
+            try:
+                text, branches = entropy_tree_ask(
+                    backend, item, messages, deadline, per_item_timeout_s,
+                    max_branches=entropy_branches, threshold=entropy_threshold)
+            except TimeoutError as exc:
+                raise DeadlineExceeded(str(exc)) from exc
         else:
             text, tool_calls, repairs = ask_item(
                 backend, item, tools, repair_rounds, deadline, per_item_timeout_s,
-                system_extra)
+                system_extra, amnesiac_repair=amnesiac_repair)
     except BackendError as exc:
         # Per-item probe isolation: a timed-out/crashed generation scores
         # as a failed probe for this item only and is reported, instead of
@@ -83,14 +97,15 @@ def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s
         ms = round((time.monotonic() - started) * 1000.0, 1)
         return {"id": item["id"], "passed": False, "family": item.get("family", "?"),
                 "ms": ms, "tool_calls": tool_calls, "repairs": repairs,
-                "samples": samples, "error": str(exc)[:200]}
+                "samples": samples, "branches": branches, "error": str(exc)[:200]}
     if item.get("kind") == "code":
         passed, _err = grade_code(item, text)
     else:
         passed = grade_reasoning(item, text)
     ms = round((time.monotonic() - started) * 1000.0, 1)
     return {"id": item["id"], "passed": bool(passed), "family": item.get("family", "?"),
-            "ms": ms, "tool_calls": tool_calls, "repairs": repairs, "samples": samples}
+            "ms": ms, "tool_calls": tool_calls, "repairs": repairs,
+            "samples": samples, "branches": branches}
 
 
 def _majority_ask(backend, item, deadline, per_item_timeout_s, system_extra, majority_k, temperature):
@@ -144,13 +159,15 @@ def screen_order(items):
 def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                   budget_s=55.0, stage1_n=30, per_item_timeout_s=20.0,
                   tools=False, repair_rounds=0, slice_meta=None, system_extra="",
-                  majority_k=1, temperature=0.8, concurrency=1):
+                  majority_k=1, temperature=0.8, concurrency=1,
+                  amnesiac_repair=False, entropy_branches=0, entropy_threshold=0.8):
     """Run one candidate end to end. Returns the result dict (also ledgered)."""
     if concurrency < 1:
         raise ValueError("concurrency must be >= 1")
-    if concurrency > 1 and (tools or repair_rounds > 0 or (majority_k and majority_k > 1)):
+    if concurrency > 1 and (tools or repair_rounds > 0 or (majority_k and majority_k > 1)
+                            or amnesiac_repair or entropy_branches > 0):
         raise ValueError("concurrency > 1 is only valid for single-shot runs "
-                         "(tools off, repair_rounds=0, majority_k<=1)")
+                         "(tools off, repair_rounds=0, majority_k<=1, entropy_branches=0)")
     started = time.monotonic()
     deadline = started + budget_s
     slice_meta = slice_meta or {}
@@ -158,7 +175,8 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
                    "class_key": spec.class_key(), "kind": spec.kind,
                    "slice_hash": slice_meta.get("slice_hash", ""),
                    "division": ("sampled-majority" if majority_k and majority_k > 1
-                                else "tool-assisted" if (tools or repair_rounds) else "single-shot")}
+                                else "tool-assisted" if (tools or repair_rounds or amnesiac_repair or entropy_branches > 0)
+                                else "single-shot")}
     try:
         validate_gate0(spec)
     except SpecError as exc:
@@ -181,7 +199,10 @@ def run_candidate(spec, backend, items, baseline_outcomes, ledger, *,
             for idx, item in enumerate(ordered):
                 row = grade_item(backend, item, tools, repair_rounds,
                                  deadline, per_item_timeout_s, system_extra,
-                                 majority_k=majority_k, temperature=temperature)
+                                 majority_k=majority_k, temperature=temperature,
+                                 amnesiac_repair=amnesiac_repair,
+                                 entropy_branches=entropy_branches,
+                                 entropy_threshold=entropy_threshold)
                 outcomes[item["id"]] = row["passed"]
                 rows.append(row)
                 if idx + 1 == stage1_n and baseline_outcomes:

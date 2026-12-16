@@ -16,11 +16,11 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 
 ## ADR Index (generated)
 
-2 decisions by subject; search the register for a number. Regenerate with `aikit update-kb`.
+3 decisions by subject; search the register for a number. Regenerate with `aikit update-kb`.
 
 Entries are listed under every subject their title names, so a number can appear more than once.
 
-- **other** (2): 1, 2
+- **other** (3): 1, 2, 3
 
 <!-- adr-index:end -->
 
@@ -45,3 +45,10 @@ Entries are listed under every subject their title names, so a number can appear
   and 2.63x end-to-end on the 1.5B lane (SDPA + mask omission); a 30-item benchmark wall drops
   1.49x at c2 and 1.91x at c4 with identical net outcomes (temp-0 flips unchanged). The 60 s protocol semantics are unchanged because tool/repair/majority runs stay
   sequential.
+
+### ADR-003: Inference-time search (entropy tree + amnesiac repair) and preference harvesting
+- **Date**: 2026-12-16
+- **Status**: Accepted
+- **Context**: On MBPP-200, standard `repair2` added 0 extra passes over `repair1` (`67/200`) due to anchoring on prior broken code, while plain SFT on GSM8K traces was a format-only lever. Two moonshot experiments broke the 1.5B plateau: entropy-triggered top-logprob branching (`27/60` vs `19/60`, +13.3pp, p=0.0215) and amnesiac frame-breaking repair (`+11` rescues beyond `repair1` on MBPP-200, p=0.00098).
+- **Decision**: Add stdlib-only `forgebench/search.py` implementing (1) `entropy_tree_ask` via `HttpBackend.chat_with_logprobs` + `complete` (`--entropy-branches`, `--entropy-threshold`), (2) `build_amnesiac_messages` (`--amnesiac-repair`) which drops prior assistant code on repair round >= 2 and uses only the runtime `err` string (never leaking ground-truth `item["tests"]`), and (3) `forgebench harvest` to collect `(prompt, rejected, chosen)` preference JSONL pairs from rescues. Both search modes stay sequential (`concurrency > 1` rejected) and are tagged in the `tool-assisted` division.
+- **Consequences**: `run`, `bakeoff`, and `harvest` can invoke verified inference-time search with zero new dependencies and strict division/contamination isolation; harvested pairs feed future DPO/STaR weight distillation without coupling training dependencies into the core runner.

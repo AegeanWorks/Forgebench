@@ -1,4 +1,4 @@
-"""ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train."""
+"""ForgeBench CLI: qualify / baseline / run / bakeoff / fetch / board / ledger / train / harvest."""
 import argparse
 import json
 import sys
@@ -10,6 +10,7 @@ from .board import build_board
 from .ledger import Ledger
 from .qualify import qualify_slice
 from .runner import run_baseline, run_candidate
+from .search import harvest_pairs
 from .training import train_lora
 from .slice import fetch_slice, load_items, slice_hash
 from .spec import EditSpec
@@ -37,12 +38,14 @@ def cmd_qualify(args):
     return 0 if report["qualified"] else 3
 
 
-def _concurrency_error(concurrency, tools, repair_rounds, majority_k=1):
+def _concurrency_error(concurrency, tools, repair_rounds, majority_k=1,
+                       amnesiac_repair=False, entropy_branches=0):
     if concurrency < 1:
         return "concurrency must be >= 1"
-    if concurrency > 1 and (tools or repair_rounds > 0 or majority_k > 1):
+    if concurrency > 1 and (tools or repair_rounds > 0 or majority_k > 1
+                            or amnesiac_repair or entropy_branches > 0):
         return ("concurrency > 1 is only valid for single-shot runs "
-                "(tools off, repair-rounds 0, majority_k<=1)")
+                "(tools off, repair-rounds 0, majority_k<=1, entropy-branches 0)")
     return None
 
 
@@ -63,7 +66,9 @@ def cmd_baseline(args):
 
 
 def cmd_run(args):
-    err = _concurrency_error(args.concurrency, args.tools, args.repair_rounds)
+    err = _concurrency_error(args.concurrency, args.tools, args.repair_rounds,
+                             amnesiac_repair=args.amnesiac_repair,
+                             entropy_branches=args.entropy_branches)
     if err:
         print("forgebench: error: " + err, file=sys.stderr)
         return 2
@@ -77,6 +82,9 @@ def cmd_run(args):
         budget_s=args.budget_s, stage1_n=args.stage1_n, per_item_timeout_s=args.per_item_timeout_s,
         tools=args.tools, repair_rounds=args.repair_rounds,
         concurrency=args.concurrency,
+        amnesiac_repair=args.amnesiac_repair,
+        entropy_branches=args.entropy_branches,
+        entropy_threshold=args.entropy_threshold,
         slice_meta={"slice_hash": slice_hash(items), "slice": str(args.slice)})
     _emit(result, args.out)
     return 0 if result["verdict"] != "gate0_reject" else 2
@@ -105,9 +113,12 @@ def cmd_bakeoff(args):
         entry_tools = bool(entry.get("tools", False))
         entry_repairs = int(entry.get("repair_rounds", 0))
         entry_majority = int(entry.get("majority_k", 1))
+        entry_amnesiac = bool(entry.get("amnesiac_repair", args.amnesiac_repair))
+        entry_entropy = int(entry.get("entropy_branches", args.entropy_branches))
+        entry_threshold = float(entry.get("entropy_threshold", args.entropy_threshold))
         entry_concurrency = int(entry.get("concurrency", args.concurrency))
         err = _concurrency_error(entry_concurrency, entry_tools, entry_repairs,
-                                 entry_majority)
+                                 entry_majority, entry_amnesiac, entry_entropy)
         if err:
             print("forgebench: error: " + entry["name"] + ": " + err, file=sys.stderr)
             return 2
@@ -120,6 +131,9 @@ def cmd_bakeoff(args):
             tools=entry_tools,
             repair_rounds=entry_repairs,
             concurrency=entry_concurrency,
+            amnesiac_repair=entry_amnesiac,
+            entropy_branches=entry_entropy,
+            entropy_threshold=entry_threshold,
             slice_meta={"slice_hash": digest, "slice": str(args.slice),
                         "bakeoff": True},
             system_extra=extra,
@@ -177,6 +191,25 @@ def cmd_train(args):
     return 0
 
 
+def cmd_harvest(args):
+    if not Path(args.slice).exists():
+        print(f"error: --slice {args.slice} not found\nWhy: harvest needs a coding slice JSONL file.\n"
+              "Fix: pass an existing path for --slice.", file=sys.stderr)
+        return 2
+    items = load_items(args.slice)
+    backend = make_backend(args)
+    summary = harvest_pairs(
+        backend, items, args.out,
+        repair_rounds=args.repair_rounds,
+        amnesiac_repair=args.amnesiac_repair,
+        entropy_branches=args.entropy_branches,
+        entropy_threshold=args.entropy_threshold,
+        budget_s=args.budget_s,
+        per_item_timeout_s=args.per_item_timeout_s)
+    _emit(summary, None)
+    return 0
+
+
 def _emit(payload, out):
     text = json.dumps(payload, indent=1, sort_keys=True)
     if out:
@@ -200,6 +233,12 @@ def build_parser():
     def run_args(p):
         p.add_argument("--tools", action="store_true")
         p.add_argument("--repair-rounds", type=int, default=0)
+        p.add_argument("--amnesiac-repair", action="store_true",
+                       help="drop prior broken code on repair round >= 2 (frame break)")
+        p.add_argument("--entropy-branches", type=int, default=0,
+                       help="fork up to N top-logprob branches at peak entropy on code failure")
+        p.add_argument("--entropy-threshold", type=float, default=0.8,
+                       help="minimum Shannon entropy to trigger tree branching")
         p.add_argument("--concurrency", type=int, default=1,
                        help="parallel single-shot requests (default 1 = sequential)")
 
@@ -268,6 +307,17 @@ def build_parser():
                    action=argparse.BooleanOptionalAction, default=True,
                    help="write the merged fp32 copy; skip with --no-merge-model")
     p.set_defaults(fn=cmd_train)
+
+    p = sub.add_parser("harvest"); backend_args(p)
+    p.add_argument("--slice", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--repair-rounds", type=int, default=2)
+    p.add_argument("--amnesiac-repair", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--entropy-branches", type=int, default=0)
+    p.add_argument("--entropy-threshold", type=float, default=0.8)
+    p.add_argument("--budget-s", type=float, default=600.0)
+    p.add_argument("--per-item-timeout-s", type=float, default=30.0)
+    p.set_defaults(fn=cmd_harvest)
     return parser
 
 
