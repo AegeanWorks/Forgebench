@@ -86,6 +86,27 @@ def grade_item(backend, item, tools, repair_rounds, deadline, per_item_timeout_s
                     max_branches=entropy_branches, threshold=entropy_threshold)
             except TimeoutError as exc:
                 raise DeadlineExceeded(str(exc)) from exc
+            if repair_rounds > 0:
+                ok_e, err_e = grade_code(item, text)
+                if not ok_e:
+                    for _ in range(repair_rounds):
+                        rem = deadline - time.monotonic()
+                        if rem <= 0:
+                            raise DeadlineExceeded("watchdog")
+                        repairs += 1
+                        if amnesiac_repair:
+                            r_msgs = build_amnesiac_messages(item, err_e, system_extra)
+                        else:
+                            r_msgs = messages + [
+                                {"role": "assistant", "content": text},
+                                {"role": "user", "content": "Tests failed: " + err_e + "\nFix the code and reply again."},
+                            ]
+                        text = backend.chat(
+                            r_msgs, timeout_s=min(per_item_timeout_s, max(1.0, rem)),
+                            item=item, temperature=0.0)
+                        ok_e, err_e = grade_code(item, text)
+                        if ok_e:
+                            break
         else:
             text, tool_calls, repairs = ask_item(
                 backend, item, tools, repair_rounds, deadline, per_item_timeout_s,

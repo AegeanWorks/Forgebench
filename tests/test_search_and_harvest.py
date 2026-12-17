@@ -170,6 +170,43 @@ class SearchAndHarvestTests(unittest.TestCase):
         self.assertIn("a + b", lines[0]["chosen"])
         self.assertEqual(lines[0]["method"], "amnesiac-repair")
 
+    def test_stacked_entropy_then_amnesiac_fallback(self):
+        from forgebench.runner import grade_item
+
+        class _StackedBackend(_ScriptedEntropyBackend):
+            def __init__(self):
+                super().__init__(
+                    "```python\ndef add(a, b):\n    return a - b\n```",
+                    {"content": [
+                        {"token": "```python\ndef add(a, b):\n    return a ", "logprob": -0.01,
+                         "top_logprobs": [{"token": "```python\ndef add(a, b):\n    return a ", "logprob": -0.01}]},
+                        {"token": "-", "logprob": -0.70, "top_logprobs": [
+                            {"token": "-", "logprob": -0.70},
+                            {"token": "*", "logprob": -0.71},
+                            {"token": "/", "logprob": -0.72},
+                        ]},
+                    ]},
+                    {"*": " b\n```", "/": " b\n```"},
+                )
+                self.amnesiac_calls = 0
+                self.seen_amnesiac = []
+
+            def chat(self, messages, max_tokens=256, timeout_s=30, item=None, temperature=0.0):
+                self.amnesiac_calls += 1
+                self.seen_amnesiac.append([dict(m) for m in messages])
+                return "```python\ndef add(a, b):\n    return a + b\n```"
+
+        backend = _StackedBackend()
+        row = grade_item(
+            backend, CODE_ITEM, tools=False, repair_rounds=1, deadline=1e12,
+            per_item_timeout_s=5.0, amnesiac_repair=True, entropy_branches=2,
+            entropy_threshold=0.8)
+        self.assertTrue(row["passed"])
+        self.assertEqual(row["branches"], 2)
+        self.assertEqual(row["repairs"], 1)
+        self.assertEqual(backend.amnesiac_calls, 1)
+        self.assertFalse(any(m["role"] == "assistant" for m in backend.seen_amnesiac[0]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,8 +9,8 @@
 - **Total Python Modules**: `27`
 - **Total Classes**: `28`
 - **Total Top-Level Functions**: `76`
-- **Total Class Methods**: `77`
-- **Total Source Lines**: `2679`
+- **Total Class Methods**: `78`
+- **Total Source Lines**: `2737`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`27` module(s))
@@ -141,7 +141,7 @@
 ### [`forgebench/runner.py`](forgebench/runner.py)
 > *Staged runner: Gate 0 -> stage-1 screen -> full dev -> verdict. 60 s cap.*
 
-**Size**: `344` lines
+**Size**: `365` lines
 
 **Classes:**
 - `class DeadlineExceeded`
@@ -388,7 +388,7 @@
 ### [`tests/test_search_and_harvest.py`](tests/test_search_and_harvest.py)
 > *Unit tests for entropy-triggered tree search, amnesiac repair, and STaR harvest.*
 
-**Size**: `175` lines
+**Size**: `212` lines
 
 **Classes:**
 - `class _ScriptedEntropyBackend`
@@ -405,6 +405,7 @@
   - Method `.test_build_amnesiac_messages_does_not_leak_ground_truth_tests()`
   - Method `.test_concurrency_rejects_entropy_and_amnesiac()`
   - Method `.test_harvest_writes_preference_pairs()`
+  - Method `.test_stacked_entropy_then_amnesiac_fallback()`
 
 ---
 
