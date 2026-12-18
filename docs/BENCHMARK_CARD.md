@@ -15,6 +15,13 @@ in tools/context, the model is judged on reasoning and code that works.
 | GSM8K test full (1,319) | MIT | 1,319 | `b87274226be63c1a` | async adoption: base 323/1319 (24.5%) -> 1.5B candidate 699/1319 (53.0%), +28.5pp, McNemar p=1.3e-72 |
 | MBPP test first 15 | CC-BY-4.0 | — | `be66b236a071b96b` | coding dev comparison slice (entry hint appended) |
 | MBPP test first 60 | CC-BY-4.0 | — | `3a1be40225b77b6b` | async: base05 13/60; coder+repair1 22/60 (+15pp, p=0.022) |
+| HumanEval test full (164) | MIT | 164 | test 0-163 (`slices/humaneval-test-164.jsonl`) | `5018f8e6e338fa81` | confirmation: coder-1.5B single-shot 92/164 (56.1%) -> stacked entropy+amnesiac 133/164 (81.1%), +25.0pp (41g/0l, p=9.1e-13) |
+| MBPP test first 200 | CC-BY-4.0 | 974 | test first 200 | `94404757c32cad48` | confirmation: coder-1.5B single-shot 60/200 (30.0%) -> stacked entropy+amnesiac 91/200 (45.5%), +15.5pp (31g/0l, p=9.3e-10) |
+
+HumanEval grading note (2026-12-18): pinned HumanEval `check(candidate)` tests are now invoked
+with `check(<entry_point>)` by both `slice.normalize` (on fetch; hash above includes the call) and
+`grade_code` (defensively for older pinned slices). Earlier HumanEval-20 diagnostics that predate
+this fix were graded without invoking `check` and are not comparable.
 
 Re-pin reproducibly: `python -m forgebench fetch --dataset <k> --split <s> --count <n> --out <path>`
 (writes `<path>.manifest.json` with the same hash). Fetched slice files
