@@ -8,9 +8,9 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `27`
 - **Total Classes**: `28`
-- **Total Top-Level Functions**: `76`
-- **Total Class Methods**: `78`
-- **Total Source Lines**: `2737`
+- **Total Top-Level Functions**: `77`
+- **Total Class Methods**: `79`
+- **Total Source Lines**: `2772`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`27` module(s))
@@ -100,7 +100,7 @@
 ### [`forgebench/grade.py`](forgebench/grade.py)
 > *Grading: trace-required reasoning answers + executed code tests.*
 
-**Size**: `114` lines
+**Size**: `128` lines
 
 **Functions:**
 - `def extract_final(text)`
@@ -109,6 +109,7 @@
 - `def grade_reasoning(item, text)` - *Pass iff a trace exists and the answer matches.*
 - `def safe_calc(expr)` - *Evaluate an arithmetic expression with a strict AST whitelist.*
 - `def extract_code(text)`
+- `def _humaneval_tests(item, tests)`
 - `def grade_code(item, text, timeout_s)` - *Execute the model's code plus the item tests in a timed subprocess.*
 
 ---
@@ -178,7 +179,7 @@
 ### [`forgebench/slice.py`](forgebench/slice.py)
 > *Public slice loading, pinning, audits, and fetching (stdlib only).*
 
-**Size**: `124` lines
+**Size**: `132` lines
 
 **Functions:**
 - `def load_items(path)`
@@ -322,7 +323,7 @@
 ### [`tests/test_forgebench.py`](tests/test_forgebench.py)
 > *ForgeBench v1 tests: pipeline, gates, stats, grading, tools, board.*
 
-**Size**: `210` lines
+**Size**: `223` lines
 
 **Classes:**
 - `class StatsTests`
@@ -338,6 +339,7 @@
   - Method `.test_reasoning_trace_required()`
   - Method `.test_safe_calc()`
   - Method `.test_code_exec()`
+  - Method `.test_humaneval_check_invoked()`
 - `class LedgerTests`
   - Method `.test_alpha_budget()`
 - `class SliceTests`
