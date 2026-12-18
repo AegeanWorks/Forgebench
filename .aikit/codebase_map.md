@@ -6,14 +6,14 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `27`
-- **Total Classes**: `28`
-- **Total Top-Level Functions**: `77`
-- **Total Class Methods**: `79`
-- **Total Source Lines**: `2772`
+- **Total Python Modules**: `34`
+- **Total Classes**: `32`
+- **Total Top-Level Functions**: `105`
+- **Total Class Methods**: `94`
+- **Total Source Lines**: `3594`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`27` module(s))
+- **Indexed**: python (`34` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -258,6 +258,118 @@
 - `def _load_checkpoint(path)`
 - `def make_batch(encoded_slice, pad_id, device)`
 - `def train_lora(model_path, examples_path, out_dir, *, epochs, lr, batch_size, max_len, limit, seed, log_every, grad_accum, dtype_name, gradient_checkpointing, threads, attn_implementation, device, save_every, resume, bucket_by_length, max_steps, merge_model)`
+
+---
+
+### [`hf/space/app.py`](hf/space/app.py)
+> *ForgeBench Stacked Solver Space: Qwen2.5-Coder-1.5B + Entropy-Tree + Amnesiac Repair.*
+
+**Size**: `134` lines
+
+**Classes:**
+- `class RouterBackend`
+  - Method `.__init__(base_url, model, token)`
+  - Method `._post(endpoint, payload, timeout_s)`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+  - Method `.chat_with_logprobs(messages, max_tokens, timeout_s, item, temperature, top_logprobs)`
+  - Method `.complete(prompt, max_tokens, timeout_s, item, temperature)`
+
+**Functions:**
+- `def build_item(problem, tests)`
+- `def solve(problem, tests)`
+
+---
+
+### [`hf/space/forgebench/__init__.py`](hf/space/forgebench/__init__.py)
+> *ForgeBench: fast public reasoning/coding benchmark for model edits.*
+
+**Size**: `2` lines
+
+---
+
+### [`hf/space/forgebench/backend.py`](hf/space/forgebench/backend.py)
+> *Model backends: scripted fakes for pipeline tests, HTTP for real models.*
+
+**Size**: `146` lines
+
+**Classes:**
+- `class BackendError`
+- `class FakeBackend` - *Deterministic scripted backend. Tier is always 'fake' (never a claim).*
+  - Method `.__init__(mode, model)`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+  - Method `.tool_use_mode()`
+  - Method `.chat_with_logprobs(messages, max_tokens, timeout_s, item, temperature, top_logprobs)`
+  - Method `.complete(prompt, max_tokens, timeout_s, item, temperature)`
+- `class HttpBackend` - *OpenAI-compatible chat endpoint (e.g. a local llama.cpp server).*
+  - Method `.__init__(base_url, model)`
+  - Method `._post(endpoint, payload_dict, timeout_s)`
+  - Method `.chat(messages, max_tokens, timeout_s, item, temperature)`
+  - Method `.chat_with_logprobs(messages, max_tokens, timeout_s, item, temperature, top_logprobs)`
+  - Method `.complete(prompt, max_tokens, timeout_s, item, temperature)`
+
+**Functions:**
+- `def calc_reply(text)` - *If text asks for CALC, return the tool reply text, else None.*
+
+---
+
+### [`hf/space/forgebench/grade.py`](hf/space/forgebench/grade.py)
+> *Grading: trace-required reasoning answers + executed code tests.*
+
+**Size**: `128` lines
+
+**Functions:**
+- `def extract_final(text)`
+- `def has_trace(text)`
+- `def last_number(text)`
+- `def grade_reasoning(item, text)` - *Pass iff a trace exists and the answer matches.*
+- `def safe_calc(expr)` - *Evaluate an arithmetic expression with a strict AST whitelist.*
+- `def extract_code(text)`
+- `def _humaneval_tests(item, tests)`
+- `def grade_code(item, text, timeout_s)` - *Execute the model's code plus the item tests in a timed subprocess.*
+
+---
+
+### [`hf/space/forgebench/search.py`](hf/space/forgebench/search.py)
+> *Entropy-triggered tree search, amnesiac repair prompts, and STaR/DPO harvesting.*
+
+**Size**: `229` lines
+
+**Functions:**
+- `def token_entropies(logprobs)` - *Shannon entropy per generated token from OpenAI-style logprobs['content'].*
+- `def choose_split(entropies, threshold)` - *Return highest-entropy token index meeting threshold, or None.*
+- `def branch_alternatives(token_rows, split_index, max_branches)` - *Return (prefix_before_split, [alternative_tokens]) at split_index.*
+- `def build_amnesiac_messages(item, err, system_extra)` - *Clean-context repair prompt: drops prior broken code, keeps only problem + runtime err.*
+- `def entropy_tree_ask(backend, item, messages, deadline, per_item_timeout_s, max_branches, threshold)` - *Pass-1 with logprobs; on code failure, fork top-k alternatives at peak entropy.*
+- `def harvest_pairs(backend, items, out_path, *, repair_rounds, amnesiac_repair, entropy_branches, entropy_threshold, budget_s, per_item_timeout_s)` - *Harvest (prompt, rejected, chosen) preference pairs from search/repair rescues.*
+
+---
+
+### [`hf/space/forgebench/slice.py`](hf/space/forgebench/slice.py)
+> *Public slice loading, pinning, audits, and fetching (stdlib only).*
+
+**Size**: `132` lines
+
+**Functions:**
+- `def load_items(path)`
+- `def slice_hash(items)`
+- `def distinctness(items)` - *Prompt-distinctness audit (Anvil repeat guard).*
+- `def headroom_audit(items, outcomes)` - *Per-family baseline pass rates; ~0%/~100% blocks are diagnostic.*
+- `def _rows_url(dataset, config, split, offset, length)`
+- `def fetch_rows(dataset_key, split, count, timeout_s)` - *Fetch pinned public rows from the HF datasets server; fail closed.*
+- `def normalize(dataset_key, rows)`
+- `def fetch_slice(dataset_key, split, count, out_path, timeout_s)`
+
+---
+
+### [`hf/space/forgebench/stats.py`](hf/space/forgebench/stats.py)
+> *Paired statistics: exact McNemar and Wilson intervals (stdlib only).*
+
+**Size**: `51` lines
+
+**Functions:**
+- `def mcnemar_exact(gains, losses)` - *Two-sided exact McNemar p-value from discordant pair counts.*
+- `def wilson_interval(passed, total, z)` - *95% Wilson score interval for a pass rate.*
+- `def compare_outcomes(baseline, candidate)` - *Paired comparison of {item_id: passed} dicts. Returns a stats dict.*
 
 ---
 
