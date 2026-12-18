@@ -48,6 +48,7 @@ forgebench/
 ├── docs/P0.md                <- calibration + first real bake-off record (2026-12-11)
 ├── docs/leaderboard/         <- generated static leaderboard (results/*.json)
 ├── results/                  <- committed real-backend result JSON (leaderboard source)
+├── hf/                       <- Hugging Face Space bundle (Gradio stacked solver)
 └── .aikit/                   <- this project's memory: record, ledger, decisions
 ```
 
