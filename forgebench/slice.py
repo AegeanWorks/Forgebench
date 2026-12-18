@@ -99,9 +99,17 @@ def normalize(dataset_key, rows):
                           "family": "mbpp", "prompt": text,
                           "tests": list(tests)})
         elif dataset_key == "humaneval":
+            test_code = row.get("test") or ""
+            entry = str(row.get("entry_point") or "")
+            if not entry:
+                match = re.search(r"def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", row.get("prompt", ""))
+                entry = match.group(1) if match else ""
+            if entry and test_code and not re.search(r"^check\(", test_code, re.M):
+                test_code = test_code.rstrip() + "\n\ncheck(" + entry + ")\n"
             items.append({"id": str(row.get("task_id") or ("humaneval-" + str(idx))), "kind": "code",
                           "family": "humaneval", "prompt": row.get("prompt", ""),
-                          "tests": [row.get("test", "")] if row.get("test") else []})
+                          "entry_point": entry,
+                          "tests": [test_code] if test_code else []})
     return items
 
 

@@ -89,12 +89,26 @@ def extract_code(text):
     return match.group(1).strip() if match else (text or "").strip()
 
 
+def _humaneval_tests(item, tests):
+    if item.get("family") != "humaneval" or "def check(" not in tests:
+        return tests
+    if re.search(r"^check\(", tests, re.M):
+        return tests
+    entry = str(item.get("entry_point") or "")
+    if not entry:
+        match = re.search(r"def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", item.get("prompt", ""))
+        entry = match.group(1) if match else ""
+    if not entry:
+        return tests
+    return tests.rstrip() + "\n\ncheck(" + entry + ")\n"
+
+
 def grade_code(item, text, timeout_s=5):
     """Execute the model's code plus the item tests in a timed subprocess."""
     code = extract_code(text)
     if not code:
         return False, "empty code"
-    tests = "\n".join(item.get("tests", []))
+    tests = _humaneval_tests(item, "\n".join(item.get("tests", [])))
     program = (code + "\n" + tests
                + "\nprint('FORGEBENCH_PASS')\n")
     try:

@@ -94,6 +94,19 @@ class GradeTests(unittest.TestCase):
         bad, _ = grade_code(item, "```python\ndef add(a, b):\n    return a - b\n```")
         self.assertFalse(bad)
 
+    def test_humaneval_check_invoked(self):
+        item = {"family": "humaneval", "entry_point": "add",
+                "prompt": "def add(a, b):\n    pass\n",
+                "tests": ["def check(candidate):\n    assert candidate(2, 3) == 5\n"]}
+        ok, _ = grade_code(item, "```python\ndef add(a, b):\n    return a + b\n```")
+        self.assertTrue(ok)
+        bad, _ = grade_code(item, "```python\ndef add(a, b):\n    return a - b\n```")
+        self.assertFalse(bad)
+        prompt_only = {"family": "humaneval", "prompt": "def add(a, b):\n    pass\n",
+                       "tests": ["def check(candidate):\n    assert candidate(2, 3) == 5\n"]}
+        ok2, _ = grade_code(prompt_only, "```python\ndef add(a, b):\n    return a + b\n```")
+        self.assertTrue(ok2)
+
 
 class LedgerTests(unittest.TestCase):
     def test_alpha_budget(self):
