@@ -35,10 +35,9 @@ Requires the `HF_TOKEN` Space secret with Inference Providers permission.
 
 ## Trained-weight companion
 
-The first significant ForgeBench GRPO/RLVR model (full merged weights, weight-only +6.5 pp
-MBPP-200, p=0.029, replicated) is published at
+The first significant ForgeBench GRPO/RLVR model (full merged weights + Q8_0 GGUF, weight-only
++6.5 pp MBPP-200, p=0.029, replicated) is published at
 [`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912)
-(LoRA adapters at
-[`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA)).
+(LoRA adapters bundled under `lora/`).
 
 Code: <https://github.com/AegeanWorks/Forgebench>

@@ -10,10 +10,11 @@ tags:
   - forgebench
 ---
 
-# ForgeBench-GRPO-1.5B-V1-1912-LoRA
+# ForgeBench-GRPO-1.5B-V1-1912 — LoRA adapters
 
-> LoRA adapters for the full merged model
-> [`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912).
+> Bundle source copy: these adapters now live under `lora/` inside the single published repo
+> [`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912)
+> (`lora/v11-ckpt-75/`, `lora/v12-ckpt-75/`, `lora/gguf/`). The separate `-LoRA` repo was removed.
 > Naming: `ForgeBench-<method>-<base-size>-V<major>-<DDMM>`.
 
 Two LoRA adapters (`r=16`, attention + MLP projections, PEFT) trained with online **GRPO/RLVR**
@@ -63,23 +64,23 @@ Dev slice MBPP-60 (used for checkpoint selection; single-shot baseline 19/60 = 3
 > [`gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912/blob/main/gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf)
 > from the full model repo.
 
-`gguf/` holds F16 GGUF LoRA adapters converted with llama.cpp `convert_lora_to_gguf.py`
+`lora/gguf/` holds F16 GGUF LoRA adapters converted with llama.cpp `convert_lora_to_gguf.py`
 (alpha = 32, r = 16). Use `--lora-scaled` with the scale the evaluation used:
 
 ```bash
 llama-server -m qwen2.5-coder-1.5b-instruct-q4_k_m.gguf \
-  --lora-scaled gguf/forgebench-grpo-v11-ckpt75-f16.gguf 0.5
+  --lora-scaled lora/gguf/forgebench-grpo-v11-ckpt75-f16.gguf 0.5
 
 # replication adapter
 llama-server -m qwen2.5-coder-1.5b-instruct-q4_k_m.gguf \
-  --lora-scaled gguf/forgebench-grpo-v12-ckpt75-f16.gguf 0.75
+  --lora-scaled lora/gguf/forgebench-grpo-v12-ckpt75-f16.gguf 0.75
 ```
 
 (The runtime `/lora-adapters` scale is equivalent.)
 
 ### PEFT
 
-The subfolders `v11-ckpt-75/` and `v12-ckpt-75/` contain the LoRA weights with `lora_alpha`
+The subfolders `lora/v11-ckpt-75/` and `lora/v12-ckpt-75/` contain the LoRA weights with `lora_alpha`
 adjusted for the tested scaling (`lora_alpha=16` ⇒ llama.cpp scale 0.5; `lora_alpha=24` ⇒ 0.75):
 
 ```python
@@ -89,8 +90,8 @@ from transformers import AutoModelForCausalLM
 base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-Coder-1.5B-Instruct", dtype="bfloat16")
 model = PeftModel.from_pretrained(
     base,
-    "AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA",
-    subfolder="v11-ckpt-75",
+    "AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912",
+    subfolder="lora/v11-ckpt-75",
 )
 ```
 

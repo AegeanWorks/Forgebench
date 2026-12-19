@@ -29,7 +29,7 @@ This is a weight-only model: the improvement comes purely from online RLVR on to
 |---|---|---|---|---|---|
 | Qwen2.5-Coder-1.5B-Instruct (single-shot) | 60/200 (30.0%) | [24.1%, 36.7%] | — | — | — |
 | **ForgeBench-GRPO-1.5B-V1-1912** | **73/200 (36.5%)** | [30.1%, 43.4%] | **+6.5 pp** | 22 / 9 | **0.0294** |
-| ForgeBench-GRPO-1.5B-V1-1912-LoRA `v11-ckpt-75` (scale 0.5) | 73/200 (36.5%) | [30.1%, 43.4%] | +6.5 pp | 20 / 7 | 0.0192 |
+| `lora/v11-ckpt-75` adapter (scale 0.5) | 73/200 (36.5%) | [30.1%, 43.4%] | +6.5 pp | 20 / 7 | 0.0192 |
 
 Strictly unseen 140 items (MBPP test items 60–199, never used for development):
 
@@ -37,7 +37,7 @@ Strictly unseen 140 items (MBPP test items 60–199, never used for development)
 |---|---|---|---|---|
 | Qwen2.5-Coder-1.5B-Instruct | 41/140 (29.3%) | — | — | — |
 | **ForgeBench-GRPO-1.5B-V1-1912** | **52/140 (37.1%)** | **+7.86 pp** | 18 / 7 | **0.0433** |
-| ForgeBench-GRPO-1.5B-V1-1912-LoRA `v11-ckpt-75` (scale 0.5) | 51/140 (36.4%) | +7.14 pp | 15 / 5 | 0.0414 |
+| `lora/v11-ckpt-75` adapter (scale 0.5) | 51/140 (36.4%) | +7.14 pp | 15 / 5 | 0.0414 |
 
 Dev slice MBPP-60 (used for checkpoint selection; single-shot baseline 19/60 = 31.7%):
 this model scores **21/60 (35.0%)**.
@@ -69,6 +69,9 @@ llama-server -m gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf \
   --host 127.0.0.1 --port 8280 -np 1 -t 8 -c 4096
 ```
 
+The files under `lora/gguf/` are **LoRA adapter GGUFs** (36.9 MB each), not standalone models —
+pair them with the base GGUF via `--lora-scaled`.
+
 The unmodified base quant is at
 [`AegeanWorks/qwen2.5-coder-1.5b-instruct-Q8_0`](https://huggingface.co/AegeanWorks/qwen2.5-coder-1.5b-instruct-Q8_0).
 
@@ -91,8 +94,40 @@ out = model.generate(**inputs, max_new_tokens=256, do_sample=False)
 print(tokenizer.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
-LoRA adapters (both `v11-ckpt-75` and `v12-ckpt-75`, PEFT + GGUF F16) are at
-[`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA).
+## LoRA adapters
+
+This repo also bundles the source LoRA adapters used to build the merged model:
+
+| Path | Checkpoint | `lora_alpha` (scale) | Role |
+|---|---|---|---|
+| `lora/v11-ckpt-75/` | v11 step 75 | 16 (0.5) | first significant adapter, 73/200 |
+| `lora/v12-ckpt-75/` | v12 step 75 | 24 (0.75) | merged into `model.safetensors` above |
+| `lora/gguf/forgebench-grpo-v11-ckpt75-f16.gguf` | v11 F16 GGUF LoRA | 32 runtime × 0.5 | llama.cpp adapter |
+| `lora/gguf/forgebench-grpo-v12-ckpt75-f16.gguf` | v12 F16 GGUF LoRA | 32 runtime × 0.75 | llama.cpp adapter |
+
+### PEFT
+
+```python
+from peft import PeftModel
+from transformers import AutoModelForCausalLM
+
+base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-Coder-1.5B-Instruct", dtype="bfloat16")
+model = PeftModel.from_pretrained(
+    base,
+    "AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912",
+    subfolder="lora/v11-ckpt-75",
+)
+```
+
+### llama.cpp with adapter GGUF
+
+```bash
+llama-server -m qwen2.5-coder-1.5b-instruct-q4_k_m.gguf \
+  --lora-scaled lora/gguf/forgebench-grpo-v11-ckpt75-f16.gguf 0.5
+
+llama-server -m qwen2.5-coder-1.5b-instruct-q4_k_m.gguf \
+  --lora-scaled lora/gguf/forgebench-grpo-v12-ckpt75-f16.gguf 0.75
+```
 
 ## Training details
 
@@ -112,7 +147,6 @@ LoRA adapters (both `v11-ckpt-75` and `v12-ckpt-75`, PEFT + GGUF F16) are at
 
 ## Links
 
-- LoRA adapter repo: <https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA>
 - Code and benchmark suite: <https://github.com/AegeanWorks/Forgebench>
 - Benchmark card: <https://github.com/AegeanWorks/Forgebench/blob/main/docs/BENCHMARK_CARD.md>
 - Result record: `results/T-coder15-grpo-v11-ckpt75-mbpp200.json` in the Forgebench repository
