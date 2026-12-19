@@ -1,7 +1,5 @@
 ---
-license: other
-license_name: aegean-license-1.1
-license_link: https://github.com/AegeanWorks/Forgebench/blob/main/LICENSE
+license: apache-2.0
 base_model: Qwen/Qwen2.5-Coder-1.5B-Instruct
 library_name: peft
 tags:
@@ -12,10 +10,11 @@ tags:
   - forgebench
 ---
 
-# ForgeBench-GRPO-1.5B-V1-1912
+# ForgeBench-GRPO-1.5B-V1-1912-LoRA
 
-> Naming: `ForgeBench-<method>-<base-size>-V<major>-<DDMM>` — project, training method, base
-> model size, version, release date (DDMM). This is **ForgeBench-GRPO-1.5B-V1** released **19.12**.
+> LoRA adapters for the full merged model
+> [`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912).
+> Naming: `ForgeBench-<method>-<base-size>-V<major>-<DDMM>`.
 
 Two LoRA adapters (`r=16`, attention + MLP projections, PEFT) trained with online **GRPO/RLVR**
 on top of `Qwen/Qwen2.5-Coder-1.5B-Instruct` using a 7,702-problem decontaminated Python pool
@@ -84,7 +83,7 @@ from transformers import AutoModelForCausalLM
 base = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-Coder-1.5B-Instruct", dtype="bfloat16")
 model = PeftModel.from_pretrained(
     base,
-    "AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912",
+    "AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912-LoRA",
     subfolder="v11-ckpt-75",
 )
 ```
@@ -106,10 +105,16 @@ model = PeftModel.from_pretrained(
 
 ## Links
 
+- Full merged model: <https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912>
 - Code and benchmark suite: <https://github.com/AegeanWorks/Forgebench>
 - Benchmark card: <https://github.com/AegeanWorks/Forgebench/blob/main/docs/BENCHMARK_CARD.md>
 - Stacked inference-time solver source: `forgebench/search.py` and `hf/space/app.py` in the Forgebench repository
 - Result records: `results/T-coder15-grpo-v11-ckpt75-mbpp200.json` in the Forgebench repository
+
+## License
+
+Apache-2.0, the same license as the base model `Qwen/Qwen2.5-Coder-1.5B-Instruct`
+(see the base model card for attribution).
 
 ## Citation
 
