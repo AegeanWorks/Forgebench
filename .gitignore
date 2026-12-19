@@ -21,3 +21,7 @@ runs/
 site/
 __pycache__/
 *.pyc
+
+# hf model bundle weights (published on the Hub, not in git)
+hf/model/*/adapter_model.safetensors
+hf/model/gguf/*.gguf

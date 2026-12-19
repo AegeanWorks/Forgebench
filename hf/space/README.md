@@ -33,4 +33,10 @@ Inference-time coding solver built on `Qwen/Qwen2.5-Coder-1.5B-Instruct` with Fo
 The demo runs against the Hugging Face Inference Providers router, so it needs no GPU.
 Requires the `HF_TOKEN` Space secret with Inference Providers permission.
 
+## Trained-weight companion
+
+The first significant ForgeBench LoRA (online GRPO/RLVR, weight-only +6.5 pp MBPP-200, p=0.019,
+replicated) is published at
+[`AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912).
+
 Code: <https://github.com/AegeanWorks/Forgebench>
