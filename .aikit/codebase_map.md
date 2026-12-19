@@ -2,6 +2,7 @@
 
 > **AUTO-GENERATED & VERIFIED BY `aikit update-kb`**
 > This document catalogues source modules, types, and exported functions. See Map Coverage for any stack it does not index.
+<!-- codebase-map-format: 1 -->
 
 ---
 

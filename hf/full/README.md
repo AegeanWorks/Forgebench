@@ -52,7 +52,27 @@ this model scores **21/60 (35.0%)**.
   stacked Entropy-Tree + Amnesiac Repair solver on the same base gives +15.5 pp MBPP-200 and
   +25.0 pp HumanEval-164, and can be applied on top of this model.
 
-## Usage
+## Download — GGUF (llama.cpp)
+
+| File | Quant | Size | SHA-256 |
+|---|---|---|---|
+| [`gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf`](./gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf) | Q8_0 | 1.65 GB | `5b7f499f1b2e689a2eac0c154ffe383eb10d23ad9e18ebcf9d34fa26a7d3052f` |
+
+Converted from the merged bf16 weights with `llama.cpp/convert_hf_to_gguf.py --outtype q8_0`
+and smoke-tested with `llama-server` (Vulkan, `-np 1 -t 8 -c 2048`).
+
+```bash
+huggingface-cli download AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912 \
+  gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf --local-dir .
+
+llama-server -m gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf \
+  --host 127.0.0.1 --port 8280 -np 1 -t 8 -c 4096
+```
+
+The unmodified base quant is at
+[`AegeanWorks/qwen2.5-coder-1.5b-instruct-Q8_0`](https://huggingface.co/AegeanWorks/qwen2.5-coder-1.5b-instruct-Q8_0).
+
+## Usage (transformers)
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer

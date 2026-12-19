@@ -55,7 +55,13 @@ Dev slice MBPP-60 (used for checkpoint selection; single-shot baseline 19/60 = 3
 
 ## Usage
 
-### llama.cpp (GGUF LoRA, tested)
+### llama.cpp (GGUF LoRA adapters, tested)
+
+> These are **LoRA adapter GGUFs** (36.9 MB each), not standalone models — pair them with the
+> base GGUF (`qwen2.5-coder-1.5b-instruct-q4_k_m.gguf` or `qwen2.5-coder-1.5b-instruct-Q8_0.gguf`).
+> For a standalone Q8_0 GGUF of the merged model, download
+> [`gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf`](https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912/blob/main/gguf/ForgeBench-GRPO-1.5B-V1-1912-Q8_0.gguf)
+> from the full model repo.
 
 `gguf/` holds F16 GGUF LoRA adapters converted with llama.cpp `convert_lora_to_gguf.py`
 (alpha = 32, r = 16). Use `--lora-scaled` with the scale the evaluation used:
@@ -105,7 +111,7 @@ model = PeftModel.from_pretrained(
 
 ## Links
 
-- Full merged model: <https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912>
+- Full merged model (safetensors + Q8_0 GGUF): <https://huggingface.co/AegeanWorks/ForgeBench-GRPO-1.5B-V1-1912>
 - Code and benchmark suite: <https://github.com/AegeanWorks/Forgebench>
 - Benchmark card: <https://github.com/AegeanWorks/Forgebench/blob/main/docs/BENCHMARK_CARD.md>
 - Stacked inference-time solver source: `forgebench/search.py` and `hf/space/app.py` in the Forgebench repository
