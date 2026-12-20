@@ -46,6 +46,7 @@ forgebench/
 ├── docs/USAGE.md             <- commands, slices, divisions, verdict vocabulary
 ├── docs/BENCHMARK_CARD.md    <- pinned public slices, licences, hashes, scoring
 ├── docs/P0.md                <- calibration + first real bake-off record (2026-12-11)
+├── docs/METHODS.md           <- working methods: stacked solver, GRPO/RLVR recipe, eval gates, publish
 ├── docs/leaderboard/         <- generated static leaderboard (results/*.json)
 ├── results/                  <- committed real-backend result JSON (leaderboard source)
 ├── hf/                       <- Hugging Face Space bundle (Gradio stacked solver)
